@@ -1,0 +1,36 @@
+[project]
+name = "portfolio-copilot"
+version = "0.1.0"
+description = "Single-user portfolio risk dashboard with a verified, tool-calling AI assistant."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "streamlit",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/copilot"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "live: tests that call live providers; run only when explicitly invoked",
+]
+addopts = "-m 'not live'"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "app", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

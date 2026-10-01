@@ -1,0 +1,4 @@
+- **Task 0.1** — Scaffolded the repo: uv project (src layout, hatchling), ruff, pytest, `.gitignore`, `.env.example`, README, and a hello-world Streamlit page.
+- Key decision: only plan-listed dependencies (streamlit; dev: pytest, ruff); Python pinned to 3.12 via `.python-version`; a `live` pytest marker is excluded by default so the suite stays offline.
+- Verification: pytest 1 passed, ruff check/format clean, page render confirmed in real Edge via an ephemeral Playwright run (heading and hello text present in the DOM, screenshot viewed; Playwright not added as a dependency); commit left to the user.
+- Interview question: why use a src layout and keep the core package free of Streamlit imports?

@@ -1,0 +1,154 @@
+Review evidence generated 2026-09-30T23:38:26
+
+=== git status (short) ===
+A  .env.example
+A  .gitattributes
+A  .gitignore
+A  .python-version
+M  AGENTS.md
+M  CLAUDE.md
+A  README.md
+A  app/streamlit_app.py
+M  docs/PLAN.md
+A  docs/REVIEWER.md
+A  docs/notes.md
+A  pyproject.toml
+AM scripts/review_checks.ps1
+A  src/copilot/__init__.py
+A  tests/unit/test_smoke.py
+A  uv.lock
+?? review_output.txt
+
+
+=== untracked files ===
+review_output.txt
+
+
+=== git diff --stat (unstaged) ===
+ scripts/review_checks.ps1 | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+
+=== git diff --cached --stat (staged) ===
+ .env.example              |    7 +
+ .gitattributes            |    1 +
+ .gitignore                |   31 ++
+ .python-version           |    1 +
+ AGENTS.md                 |   19 +-
+ CLAUDE.md                 |   18 +-
+ README.md                 |   13 +
+ app/streamlit_app.py      |    5 +
+ docs/PLAN.md              |    7 +-
+ docs/REVIEWER.md          |  103 +++++
+ docs/notes.md             |    4 +
+ pyproject.toml            |   36 ++
+ scripts/review_checks.ps1 |   44 ++
+ src/copilot/__init__.py   |    3 +
+ tests/unit/test_smoke.py  |    5 +
+ uv.lock                   | 1094 +++++++++++++++++++++++++++++++++++++++++++++
+ 16 files changed, 1382 insertions(+), 9 deletions(-)
+
+
+=== pyproject.toml diff, unstaged (new dependencies?) ===
+(no output)
+
+=== pyproject.toml diff, staged (new dependencies?) ===
+diff --git a/pyproject.toml b/pyproject.toml
+new file mode 100644
+index 0000000..4f2298e
+--- /dev/null
++++ b/pyproject.toml
+@@ -0,0 +1,36 @@
++[project]
++name = "portfolio-copilot"
++version = "0.1.0"
++description = "Single-user portfolio risk dashboard with a verified, tool-calling AI assistant."
++readme = "README.md"
++requires-python = ">=3.12"
++dependencies = [
++    "streamlit",
++]
++
++[dependency-groups]
++dev = [
++    "pytest",
++    "ruff",
++]
++
++[build-system]
++requires = ["hatchling"]
++build-backend = "hatchling.build"
++
++[tool.hatch.build.targets.wheel]
++packages = ["src/copilot"]
++
++[tool.pytest.ini_options]
++testpaths = ["tests"]
++markers = [
++    "live: tests that call live providers; run only when explicitly invoked",
++]
++addopts = "-m 'not live'"
++
++[tool.ruff]
++line-length = 100
++src = ["src", "app", "tests"]
++
++[tool.ruff.lint]
++select = ["E", "F", "I", "UP", "B"]
+
+
+=== pytest ===
+============================= test session starts =============================
+platform win32 -- Python 3.12.14, pytest-9.1.1, pluggy-1.6.0
+rootdir: D:\Projects\portfolio-copilot
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.15.1
+collected 1 item
+
+tests\unit\test_smoke.py .                                               [100%]
+
+============================== 1 passed in 0.01s ==============================
+
+
+=== ruff check ===
+All checks passed!
+
+
+=== streamlit in src/ (expect no output) ===
+src/copilot/__init__.py:1:"""Portfolio Copilot core package. Must never import streamlit."""
+
+
+=== fill/interpolate in src/ (expect no output) ===
+(no output)
+
+=== skip/xfail in tests/ (each hit must be intentional) ===
+(no output)
+
+=== network libraries in tests/ (must be opt-in/live only) ===
+(no output)
+
+=== possible API keys (expect no output) ===
+docs/PLAN.md:615:- **Setup (Task 0.1):** `git init`, a GitHub repo, and a `.gitignore` covering `.env`, `.streamlit/secrets.toml`, `*.db`, the yfinance cache, any recorded real-data fixtures, and `.venv`. Commit `.env.example`. Before committing, `git grep -i "sk-ant"` should return nothing.
+scripts/review_checks.ps1:40:Section "possible API keys (expect no output)"          { git grep --untracked -n -i "sk-ant" }
+
+
+=== forbidden files tracked or untracked (expect no output) ===
+(no output)
+
+=== git diff of tests/, unstaged (edits to existing tests) ===
+(no output)
+
+=== git diff of tests/, staged (edits to existing tests) ===
+diff --git a/tests/unit/test_smoke.py b/tests/unit/test_smoke.py
+new file mode 100644
+index 0000000..12a0088
+--- /dev/null
++++ b/tests/unit/test_smoke.py
+@@ -0,0 +1,5 @@
++import copilot
++
++
++def test_package_imports():
++    assert copilot.__version__
+

@@ -84,14 +84,21 @@
 After implementing the requested task:
 1. Summarize what changed and why.
 2. Report verification results and any remaining limitations.
-3. Update that individual task's status in docs/PLAN.md.
-   - Split grouped task IDs into individual checkboxes when necessary.
-   - Mark the task complete only when its required criteria are satisfied.
-   - If only user review or a Git action remains, record:
-     "Implementation verified; awaiting user review/commit."
+3. Report the task as "ready for review". Do not tick it in docs/PLAN.md
+   or append to docs/notes.md until the user confirms the review passed.
+   When told to finalize, tick that individual task (splitting grouped
+   IDs) and append the 3–4 notes lines.
 4. Append 3–4 lines to docs/notes.md containing:
    - Task ID and what was built.
    - The key concept or implementation decision.
    - Verification status or a remaining limitation.
    - One interview question about the work.
 5. Identify the next task, then stop and wait for the user.
+## Roles
+- Claude Code is the implementer. Codex is the reviewer.
+- If the user asks you to review, follow docs/REVIEWER.md instead of
+  the Task scope and Completion sections. As reviewer, never modify files.
+## Commands
+- Run tests: uv run pytest
+- Lint: uv run ruff check .
+- Run the app: uv run streamlit run app/streamlit_app.py
