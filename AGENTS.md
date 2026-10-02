@@ -102,3 +102,12 @@ After implementing the requested task:
 - Run tests: uv run pytest
 - Lint: uv run ruff check .
 - Run the app: uv run streamlit run app/streamlit_app.py
+## Review handoff
+- After implementing a task, run scripts/review_checks.ps1 to regenerate
+  review_output.txt against the final working tree.
+- Inspect the output. Resolve required check failures before requesting review.
+- If any implementation or test file changes afterward, regenerate the evidence.
+- Report the task ID, changed files, verification results, and limitations.
+- Mark the task "ready for review"; do not tick the plan or append completion
+  notes until the user confirms the review passed.
+- Do not commit, push, or merge unless explicitly requested.

@@ -1,101 +1,71 @@
-Review evidence generated 2026-09-30T23:38:26
+Review evidence generated 2026-10-01T23:42:47
 
 === git status (short) ===
-A  .env.example
-A  .gitattributes
-A  .gitignore
-A  .python-version
-M  AGENTS.md
-M  CLAUDE.md
-A  README.md
-A  app/streamlit_app.py
-M  docs/PLAN.md
-A  docs/REVIEWER.md
-A  docs/notes.md
-A  pyproject.toml
-AM scripts/review_checks.ps1
-A  src/copilot/__init__.py
-A  tests/unit/test_smoke.py
-A  uv.lock
-?? review_output.txt
+ M AGENTS.md
+ M pyproject.toml
+ M review_output.txt
+ M uv.lock
+?? .github/
+?? app/settings_loader.py
+?? src/copilot/config.py
+?? src/copilot/logging_setup.py
+?? tests/unit/test_config.py
+?? tests/unit/test_settings_loader.py
 
 
 === untracked files ===
-review_output.txt
+.github/workflows/ci.yml
+app/settings_loader.py
+src/copilot/config.py
+src/copilot/logging_setup.py
+tests/unit/test_config.py
+tests/unit/test_settings_loader.py
 
 
 === git diff --stat (unstaged) ===
- scripts/review_checks.ps1 | 9 ++++++---
- 1 file changed, 6 insertions(+), 3 deletions(-)
+git : warning: in the working copy of 'AGENTS.md', CRLF will be replaced by LF the next time Git touches it
+At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
++ Section "git diff --stat (unstaged)"         { git diff --stat }
++                                                ~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'review_output.txt', CRLF will be replaced by LF the next time Git touches it
+ AGENTS.md         |  11 +++-
+ pyproject.toml    |   2 +
+ review_output.txt | 163 ++++++------------------------------------------------
+ uv.lock           | 140 +++++++++++++++++++++++++++++++++++++++++++++-
+ 4 files changed, 168 insertions(+), 148 deletions(-)
 
 
 === git diff --cached --stat (staged) ===
- .env.example              |    7 +
- .gitattributes            |    1 +
- .gitignore                |   31 ++
- .python-version           |    1 +
- AGENTS.md                 |   19 +-
- CLAUDE.md                 |   18 +-
- README.md                 |   13 +
- app/streamlit_app.py      |    5 +
- docs/PLAN.md              |    7 +-
- docs/REVIEWER.md          |  103 +++++
- docs/notes.md             |    4 +
- pyproject.toml            |   36 ++
- scripts/review_checks.ps1 |   44 ++
- src/copilot/__init__.py   |    3 +
- tests/unit/test_smoke.py  |    5 +
- uv.lock                   | 1094 +++++++++++++++++++++++++++++++++++++++++++++
- 16 files changed, 1382 insertions(+), 9 deletions(-)
-
-
-=== pyproject.toml diff, unstaged (new dependencies?) ===
 (no output)
 
-=== pyproject.toml diff, staged (new dependencies?) ===
+=== pyproject.toml diff, unstaged (new dependencies?) ===
 diff --git a/pyproject.toml b/pyproject.toml
-new file mode 100644
-index 0000000..4f2298e
---- /dev/null
+index 4f2298e..74e45b7 100644
+--- a/pyproject.toml
 +++ b/pyproject.toml
-@@ -0,0 +1,36 @@
-+[project]
-+name = "portfolio-copilot"
-+version = "0.1.0"
-+description = "Single-user portfolio risk dashboard with a verified, tool-calling AI assistant."
-+readme = "README.md"
-+requires-python = ">=3.12"
-+dependencies = [
-+    "streamlit",
-+]
-+
-+[dependency-groups]
-+dev = [
-+    "pytest",
-+    "ruff",
-+]
-+
-+[build-system]
-+requires = ["hatchling"]
-+build-backend = "hatchling.build"
-+
-+[tool.hatch.build.targets.wheel]
-+packages = ["src/copilot"]
-+
-+[tool.pytest.ini_options]
-+testpaths = ["tests"]
-+markers = [
-+    "live: tests that call live providers; run only when explicitly invoked",
-+]
-+addopts = "-m 'not live'"
-+
-+[tool.ruff]
-+line-length = 100
-+src = ["src", "app", "tests"]
-+
-+[tool.ruff.lint]
-+select = ["E", "F", "I", "UP", "B"]
+@@ -5,6 +5,7 @@ description = "Single-user portfolio risk dashboard with a verified, tool-callin
+ readme = "README.md"
+ requires-python = ">=3.12"
+ dependencies = [
++    "pydantic-settings>=2.15.0",
+     "streamlit",
+ ]
+ 
+@@ -23,6 +24,7 @@ packages = ["src/copilot"]
+ 
+ [tool.pytest.ini_options]
+ testpaths = ["tests"]
++pythonpath = ["app"]
+ markers = [
+     "live: tests that call live providers; run only when explicitly invoked",
+ ]
 
+
+=== pyproject.toml diff, staged (new dependencies?) ===
+(no output)
 
 === pytest ===
 ============================= test session starts =============================
@@ -104,11 +74,13 @@ rootdir: D:\Projects\portfolio-copilot
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.15.1
-collected 1 item
+collected 20 items
 
+tests\unit\test_config.py .........                                      [ 45%]
+tests\unit\test_settings_loader.py ..........                            [ 95%]
 tests\unit\test_smoke.py .                                               [100%]
 
-============================== 1 passed in 0.01s ==============================
+============================= 20 passed in 0.54s ==============================
 
 
 === ruff check ===
@@ -117,6 +89,7 @@ All checks passed!
 
 === streamlit in src/ (expect no output) ===
 src/copilot/__init__.py:1:"""Portfolio Copilot core package. Must never import streamlit."""
+src/copilot/config.py:1:"""Application settings. Reads environment variables only; never imports streamlit."""
 
 
 === fill/interpolate in src/ (expect no output) ===
@@ -126,7 +99,17 @@ src/copilot/__init__.py:1:"""Portfolio Copilot core package. Must never import s
 (no output)
 
 === network libraries in tests/ (must be opt-in/live only) ===
-(no output)
+tests/unit/test_config.py:26:    assert s.anthropic_api_key is None
+tests/unit/test_config.py:41:    assert s.require_anthropic_api_key() == "sk-test-123"
+tests/unit/test_config.py:57:        Settings().require_anthropic_api_key()
+tests/unit/test_config.py:63:        Settings().require_anthropic_api_key()
+tests/unit/test_config.py:85:        Settings(anthropic_api_key=blank).require_anthropic_api_key()
+tests/unit/test_settings_loader.py:18:    assert s.require_anthropic_api_key() == "sk-dotenv"
+tests/unit/test_settings_loader.py:39:    assert s.anthropic_api_key is None
+tests/unit/test_settings_loader.py:45:    assert s.anthropic_api_key is None
+tests/unit/test_settings_loader.py:59:    assert s.require_anthropic_api_key() == "sk-dotenv"
+tests/unit/test_settings_loader.py:77:        s.require_anthropic_api_key()
+
 
 === possible API keys (expect no output) ===
 docs/PLAN.md:615:- **Setup (Task 0.1):** `git init`, a GitHub repo, and a `.gitignore` covering `.env`, `.streamlit/secrets.toml`, `*.db`, the yfinance cache, any recorded real-data fixtures, and `.venv`. Commit `.env.example`. Before committing, `git grep -i "sk-ant"` should return nothing.
@@ -140,15 +123,4 @@ scripts/review_checks.ps1:40:Section "possible API keys (expect no output)"     
 (no output)
 
 === git diff of tests/, staged (edits to existing tests) ===
-diff --git a/tests/unit/test_smoke.py b/tests/unit/test_smoke.py
-new file mode 100644
-index 0000000..12a0088
---- /dev/null
-+++ b/tests/unit/test_smoke.py
-@@ -0,0 +1,5 @@
-+import copilot
-+
-+
-+def test_package_imports():
-+    assert copilot.__version__
-
+(no output)
