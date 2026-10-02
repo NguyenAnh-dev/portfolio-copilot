@@ -2,3 +2,11 @@
 - Key decision: only plan-listed dependencies (streamlit; dev: pytest, ruff); Python pinned to 3.12 via `.python-version`; a `live` pytest marker is excluded by default so the suite stays offline.
 - Verification: pytest 1 passed, ruff check/format clean, page render confirmed in real Edge via an ephemeral Playwright run (heading and hello text present in the DOM, screenshot viewed; Playwright not added as a dependency); commit left to the user.
 - Interview question: why use a src layout and keep the core package free of Streamlit imports?
+- **Task 0.2** — Built `copilot.config.Settings` (pydantic-settings, env only, SecretStr for key and passcode), `app/settings_loader.py` (`st.secrets` and `.env` → Settings), and `copilot.logging_setup.configure_logging`.
+- Key decision: the core only receives a `Settings` object; precedence is process env > secrets > `.env`, blank values mean "unset", and `require_anthropic_api_key()` raises `MissingApiKeyError` so the dashboard works without a key. Added `pydantic-settings` (plan-listed).
+- Verification: 19 config and loader tests pass offline; the core has no Streamlit import. Limitation: logging has no structured per-tool-call format yet; that arrives with the agent tasks.
+- Interview question: why should the core package take a `Settings` object instead of reading `st.secrets` or the environment itself?
+- **Task 0.3** — Added `.github/workflows/ci.yml`: `uv sync --locked`, ruff, a grep check that `src/` has no `import streamlit`/`from streamlit`, then pytest, on every push and pull request.
+- Key decision: the import check matches real import lines, not the word "streamlit", so docstrings that mention the rule don't fail CI; each check is its own step so a red run names the cause.
+- Verification: green on `eea5f27`; probe commits were red at ruff (B011) and then at pytest (1 failed, 20 passed); the revert was green. Limitation: the Streamlit-import step was only shown failing locally, not on GitHub.
+- Interview question: why make CI fail on a forbidden import instead of relying on code review to keep the core UI-free?

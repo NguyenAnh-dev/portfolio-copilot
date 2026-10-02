@@ -704,8 +704,8 @@ Any material departure from this plan gets explained before it's made.
 
 - [ ] M0:
   - [x] 0.1
-  - [ ] 0.2
-  - [ ] 0.3
+  - [x] 0.2
+  - [x] 0.3
 - [ ] M1: 1.1 · 1.2 · 1.3 · 1.4
 - [ ] M2: 2.1 · 2.2 · 2.3 · 2.4 · 2.5
 - [ ] M3: 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 3.8 · 3.9 · 3.10
@@ -714,7 +714,7 @@ Any material departure from this plan gets explained before it's made.
 - [ ] M6: 6.1 · 6.2
 - [ ] M7: 7.1 · 7.2 · 7.3
 
-**Current task:** 0.1 review passed (commit by user pending) · **Next:** 0.2
+**Current task:** 0.3 review passed · **Next:** 1.1
 
 ---
 

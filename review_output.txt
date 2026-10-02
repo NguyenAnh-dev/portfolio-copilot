@@ -1,68 +1,37 @@
-Review evidence generated 2026-10-01T23:42:47
+Review evidence generated 2026-10-02T00:16:43
 
 === git status (short) ===
- M AGENTS.md
- M pyproject.toml
+ D .github/workflows/ci.yml
+ M docs/PLAN.md
+ M docs/notes.md
  M review_output.txt
- M uv.lock
-?? .github/
-?? app/settings_loader.py
-?? src/copilot/config.py
-?? src/copilot/logging_setup.py
-?? tests/unit/test_config.py
-?? tests/unit/test_settings_loader.py
+?? .github/workflows/ci.yaml
 
 
 === untracked files ===
-.github/workflows/ci.yml
-app/settings_loader.py
-src/copilot/config.py
-src/copilot/logging_setup.py
-tests/unit/test_config.py
-tests/unit/test_settings_loader.py
+.github/workflows/ci.yaml
 
 
 === git diff --stat (unstaged) ===
-git : warning: in the working copy of 'AGENTS.md', CRLF will be replaced by LF the next time Git touches it
+git : warning: in the working copy of 'review_output.txt', CRLF will be replaced by LF the next time Git touches it
 At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
 + Section "git diff --stat (unstaged)"         { git diff --stat }
 +                                                ~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
-warning: in the working copy of 'review_output.txt', CRLF will be replaced by LF the next time Git touches it
- AGENTS.md         |  11 +++-
- pyproject.toml    |   2 +
- review_output.txt | 163 ++++++------------------------------------------------
- uv.lock           | 140 +++++++++++++++++++++++++++++++++++++++++++++-
- 4 files changed, 168 insertions(+), 148 deletions(-)
+ .github/workflows/ci.yml |  29 -----------
+ docs/PLAN.md             |   6 +--
+ docs/notes.md            |   8 +++
+ review_output.txt        | 123 +++--------------------------------------------
+ 4 files changed, 17 insertions(+), 149 deletions(-)
 
 
 === git diff --cached --stat (staged) ===
 (no output)
 
 === pyproject.toml diff, unstaged (new dependencies?) ===
-diff --git a/pyproject.toml b/pyproject.toml
-index 4f2298e..74e45b7 100644
---- a/pyproject.toml
-+++ b/pyproject.toml
-@@ -5,6 +5,7 @@ description = "Single-user portfolio risk dashboard with a verified, tool-callin
- readme = "README.md"
- requires-python = ">=3.12"
- dependencies = [
-+    "pydantic-settings>=2.15.0",
-     "streamlit",
- ]
- 
-@@ -23,6 +24,7 @@ packages = ["src/copilot"]
- 
- [tool.pytest.ini_options]
- testpaths = ["tests"]
-+pythonpath = ["app"]
- markers = [
-     "live: tests that call live providers; run only when explicitly invoked",
- ]
-
+(no output)
 
 === pyproject.toml diff, staged (new dependencies?) ===
 (no output)
@@ -80,7 +49,7 @@ tests\unit\test_config.py .........                                      [ 45%]
 tests\unit\test_settings_loader.py ..........                            [ 95%]
 tests\unit\test_smoke.py .                                               [100%]
 
-============================= 20 passed in 0.54s ==============================
+============================= 20 passed in 0.61s ==============================
 
 
 === ruff check ===
