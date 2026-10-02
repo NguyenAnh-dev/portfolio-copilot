@@ -1,15 +1,24 @@
-Review evidence generated 2026-10-02T00:16:43
+Review evidence generated 2026-10-02T11:26:51
 
 === git status (short) ===
- D .github/workflows/ci.yml
  M docs/PLAN.md
  M docs/notes.md
+ M pyproject.toml
  M review_output.txt
-?? .github/workflows/ci.yaml
+ M uv.lock
+?? src/copilot/db/
+?? src/copilot/domain.py
+?? tests/unit/test_domain.py
+?? tests/unit/test_repository.py
 
 
 === untracked files ===
-.github/workflows/ci.yaml
+src/copilot/db/__init__.py
+src/copilot/db/repository.py
+src/copilot/db/schema.py
+src/copilot/domain.py
+tests/unit/test_domain.py
+tests/unit/test_repository.py
 
 
 === git diff --stat (unstaged) ===
@@ -20,18 +29,31 @@ At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
     + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
- .github/workflows/ci.yml |  29 -----------
- docs/PLAN.md             |   6 +--
- docs/notes.md            |   8 +++
- review_output.txt        | 123 +++--------------------------------------------
- 4 files changed, 17 insertions(+), 149 deletions(-)
+ docs/PLAN.md      | 14 ++++++--
+ docs/notes.md     |  4 +++
+ pyproject.toml    |  1 +
+ review_output.txt | 97 ++++++++-----------------------------------------------
+ uv.lock           | 74 ++++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 104 insertions(+), 86 deletions(-)
 
 
 === git diff --cached --stat (staged) ===
 (no output)
 
 === pyproject.toml diff, unstaged (new dependencies?) ===
-(no output)
+diff --git a/pyproject.toml b/pyproject.toml
+index 74e45b7..ecf8fbe 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -6,6 +6,7 @@ readme = "README.md"
+ requires-python = ">=3.12"
+ dependencies = [
+     "pydantic-settings>=2.15.0",
++    "sqlalchemy>=2.1.2",
+     "streamlit",
+ ]
+ 
+
 
 === pyproject.toml diff, staged (new dependencies?) ===
 (no output)
@@ -43,13 +65,17 @@ rootdir: D:\Projects\portfolio-copilot
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.15.1
-collected 20 items
+collected 152 items
 
-tests\unit\test_config.py .........                                      [ 45%]
-tests\unit\test_settings_loader.py ..........                            [ 95%]
+tests\unit\test_config.py .........                                      [  5%]
+tests\unit\test_domain.py .............................................. [ 36%]
+.........................                                                [ 52%]
+tests\unit\test_repository.py .......................................... [ 80%]
+...................                                                      [ 92%]
+tests\unit\test_settings_loader.py ..........                            [ 99%]
 tests\unit\test_smoke.py .                                               [100%]
 
-============================= 20 passed in 0.61s ==============================
+============================= 152 passed in 4.82s =============================
 
 
 === ruff check ===
@@ -65,7 +91,9 @@ src/copilot/config.py:1:"""Application settings. Reads environment variables onl
 (no output)
 
 === skip/xfail in tests/ (each hit must be intentional) ===
-(no output)
+tests/unit/test_repository.py:202:    holding = holding.model_copy(update={"ticker": ticker})  # model_copy skips validation
+tests/unit/test_repository.py:213:    holding = holding.model_copy(update={"shares": shares})  # model_copy skips validation
+
 
 === network libraries in tests/ (must be opt-in/live only) ===
 tests/unit/test_config.py:26:    assert s.anthropic_api_key is None
