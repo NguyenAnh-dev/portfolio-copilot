@@ -14,3 +14,19 @@
 - Key decision: the frame is validated without ever filling gaps, bars must be XNYS sessions (supported range from 2000-01-01), and the data is copied on construction and on every read, including the index buffer, because `DataFrame.copy(deep=True)` shares it; `now` is injected so tests never use the real clock.
 - Verification: 72 tests pass offline, ruff clean; the isolation tests were shown failing against the old copy logic. Limitation: `get_info` and typed errors are deferred to 2.2/2.3, and the index-mutation test relies on a private pandas buffer.
 - Interview question: why does a frozen dataclass not protect a DataFrame field, and what does a defensive copy have to cover?
+- **Task 1.1** — Added `copilot.domain.Holding`, a frozen Pydantic model that trims and uppercases the ticker and validates it against `^[A-Z][A-Z.\-]{0,9}$`, with `shares` as an exact `Decimal`.
+- Key decision: the ASCII check runs before uppercasing (`"ß".upper()` is `"SS"`), the 6-decimal rule is checked on the digit tuple so trailing zeros are fine and nothing is rounded, and float and bool shares are rejected to keep exactness.
+- Verification: 57 domain tests pass offline. Limitation: `Holding` carries no id or timestamps; `HoldingRecord` adds them in 1.2.
+- Interview question: why reject float share counts instead of converting them to `Decimal`?
+- **Task 1.2** — Added the SQLAlchemy schema, `HoldingsRepository` (CRUD, unique ticker, one portfolio row) and the shared `HoldingsStore` protocol with `DuplicateTickerError` and `HoldingNotFoundError`.
+- Key decision: shares are stored as TEXT through a `TypeDecorator` (SQLite numerics would become floats), timestamps are UTC ISO-8601 strings, foreign keys are switched on per connection, and ids are never reused (`sqlite_autoincrement`). I added `db/protocol.py`, which is not in the plan's layout.
+- Verification: temp-DB tests pass, including an exact Decimal round trip across a restart and raw-column checks (TEXT type, UTC strings). Limitation: no schema migrations yet.
+- Interview question: why store a `Decimal` as text in SQLite instead of a numeric column?
+- **Task 1.3** — Added `SessionHoldingsStore`, an in-memory implementation of the same `HoldingsStore` interface for demo mode.
+- Key decision: all state lives on the instance, so two stores never share data, and one parametrized contract test suite runs against both stores so they cannot drift apart.
+- Verification: isolation tests pass, plus a check that the class and module hold no mutable containers; the app keeps the store in `st.session_state`, never in `st.cache_*`. Limitation: the "nothing in shared caches" rule is checked structurally, not by running a second real browser session.
+- Interview question: why must per-user holdings stay out of `st.cache_data` and `st.cache_resource`?
+- **Task 1.4** — Added the holdings editor (add form, per-row shares edit, save, delete, "load sample portfolio"), `store_factory` (demo: session store; local: SQLite at `data/portfolio.db`) and `sample_portfolio`.
+- Key decision: shares use text inputs to keep `Decimal` exactness, actions use callbacks so a failed add keeps what was typed, and the sample loads only into an empty portfolio so real local data is never overwritten.
+- Verification: 196 tests pass, including Streamlit `AppTest` flows and a local restart; the manual add, edit, delete and restart check passed in Edge (docs/manual-checks/task-1.4.md). Limitation: no ticker validation until 2.5, and the demo sample tickers are provisional until 2.2.
+- Interview question: why use callbacks and per-row widget keys in Streamlit instead of handling clicks inline in the script?
