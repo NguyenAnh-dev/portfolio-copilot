@@ -1,26 +1,33 @@
-Review evidence generated 2026-10-03T15:08:46
+Review evidence generated 2026-10-03T15:32:16
 
 === git status (short) ===
- M docs/PLAN.md
- M docs/notes.md
+ M app/streamlit_app.py
  M pyproject.toml
  M review_output.txt
+ M src/copilot/domain.py
  M uv.lock
-?? src/copilot/domain.py
-?? src/copilot/market_data/
-?? tests/unit/test_calendar.py
-?? tests/unit/test_domain.py
-?? tests/unit/test_price_series.py
+?? app/components/
+?? app/store_factory.py
+?? docs/manual-checks/
+?? src/copilot/db/
+?? src/copilot/sample_portfolio.py
+?? tests/unit/test_holdings_editor.py
+?? tests/unit/test_holdings_stores.py
 
 
 === untracked files ===
-src/copilot/domain.py
-src/copilot/market_data/__init__.py
-src/copilot/market_data/calendar.py
-src/copilot/market_data/provider.py
-tests/unit/test_calendar.py
-tests/unit/test_domain.py
-tests/unit/test_price_series.py
+app/components/__init__.py
+app/components/holdings_editor.py
+app/store_factory.py
+docs/manual-checks/task-1.4.md
+src/copilot/db/__init__.py
+src/copilot/db/protocol.py
+src/copilot/db/repository.py
+src/copilot/db/schema.py
+src/copilot/db/session_store.py
+src/copilot/sample_portfolio.py
+tests/unit/test_holdings_editor.py
+tests/unit/test_holdings_stores.py
 
 
 === git diff --stat (unstaged) ===
@@ -31,12 +38,12 @@ At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
     + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
- docs/PLAN.md      |  6 ++--
- docs/notes.md     |  4 +++
- pyproject.toml    |  2 ++
- review_output.txt | 99 +++++++++----------------------------------------------
- uv.lock           | 48 +++++++++++++++++++++++++++
- 5 files changed, 73 insertions(+), 86 deletions(-)
+ app/streamlit_app.py  |  17 ++++++-
+ pyproject.toml        |   1 +
+ review_output.txt     | 135 ++++++++------------------------------------------
+ src/copilot/domain.py |  13 +++++
+ uv.lock               |  74 +++++++++++++++++++++++++++
+ 5 files changed, 126 insertions(+), 114 deletions(-)
 
 
 === git diff --cached --stat (staged) ===
@@ -44,18 +51,17 @@ At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
 
 === pyproject.toml diff, unstaged (new dependencies?) ===
 diff --git a/pyproject.toml b/pyproject.toml
-index 74e45b7..4e85c47 100644
+index 4e85c47..69c89a8 100644
 --- a/pyproject.toml
 +++ b/pyproject.toml
-@@ -5,6 +5,8 @@ description = "Single-user portfolio risk dashboard with a verified, tool-callin
- readme = "README.md"
- requires-python = ">=3.12"
- dependencies = [
-+    "exchange-calendars>=4.13.2",
-+    "pandas>=3.0.6",
+@@ -8,6 +8,7 @@ dependencies = [
+     "exchange-calendars>=4.13.2",
+     "pandas>=3.0.6",
      "pydantic-settings>=2.15.0",
++    "sqlalchemy>=2.0",
      "streamlit",
  ]
+ 
 
 
 === pyproject.toml diff, staged (new dependencies?) ===
@@ -68,17 +74,20 @@ rootdir: D:\Projects\portfolio-copilot
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.15.1
-collected 129 items
+collected 196 items
 
-tests\unit\test_calendar.py ..............                               [ 10%]
-tests\unit\test_config.py .........                                      [ 17%]
-tests\unit\test_domain.py .............................................. [ 53%]
-...........                                                              [ 62%]
-tests\unit\test_price_series.py ......................................   [ 91%]
+tests\unit\test_calendar.py ..............                               [  7%]
+tests\unit\test_config.py .........                                      [ 11%]
+tests\unit\test_domain.py .............................................. [ 35%]
+...........                                                              [ 40%]
+tests\unit\test_holdings_editor.py ..................                    [ 50%]
+tests\unit\test_holdings_stores.py ..................................... [ 68%]
+............                                                             [ 75%]
+tests\unit\test_price_series.py ......................................   [ 94%]
 tests\unit\test_settings_loader.py ..........                            [ 99%]
 tests\unit\test_smoke.py .                                               [100%]
 
-============================= 129 passed in 1.62s =============================
+============================= 196 passed in 4.93s =============================
 
 
 === ruff check ===

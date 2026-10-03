@@ -8,6 +8,7 @@ dependencies = [
     "exchange-calendars>=4.13.2",
     "pandas>=3.0.6",
     "pydantic-settings>=2.15.0",
+    "sqlalchemy>=2.0",
     "streamlit",
 ]
 

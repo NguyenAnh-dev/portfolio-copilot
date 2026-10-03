@@ -1,6 +1,7 @@
 """Domain models shared across the core package."""
 
 import re
+from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
@@ -64,3 +65,15 @@ class Holding(BaseModel):
         if _decimal_places_over(shares, MAX_SHARE_DECIMALS):
             raise ValueError(f"shares can have at most {MAX_SHARE_DECIMALS} decimal places")
         return shares
+
+
+def utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+class HoldingRecord(Holding):
+    """A stored holding: the validated position plus its store-assigned id and UTC timestamps."""
+
+    id: int
+    created_at: datetime
+    updated_at: datetime
