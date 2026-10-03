@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 Review evidence generated 2026-10-03T15:32:16
 
 === git status (short) ===
@@ -13,11 +14,30 @@ Review evidence generated 2026-10-03T15:32:16
 ?? src/copilot/sample_portfolio.py
 ?? tests/unit/test_holdings_editor.py
 ?? tests/unit/test_holdings_stores.py
+=======
+Review evidence generated 2026-10-02T18:08:19
+
+=== git status (short) ===
+ M app/streamlit_app.py
+ M docs/PLAN.md
+ M docs/notes.md
+ M review_output.txt
+ M src/copilot/db/repository.py
+?? app/components/
+?? app/sample_portfolios.py
+?? app/storage.py
+?? src/copilot/db/protocol.py
+?? src/copilot/db/session_store.py
+?? tests/unit/test_app_holdings.py
+?? tests/unit/test_replace_holdings.py
+?? tests/unit/test_session_store.py
+>>>>>>> 821ccea59838dd81a7c94254e5e0b1cf088c4484
 
 
 === untracked files ===
 app/components/__init__.py
 app/components/holdings_editor.py
+<<<<<<< HEAD
 app/store_factory.py
 docs/manual-checks/task-1.4.md
 src/copilot/db/__init__.py
@@ -28,6 +48,15 @@ src/copilot/db/session_store.py
 src/copilot/sample_portfolio.py
 tests/unit/test_holdings_editor.py
 tests/unit/test_holdings_stores.py
+=======
+app/sample_portfolios.py
+app/storage.py
+src/copilot/db/protocol.py
+src/copilot/db/session_store.py
+tests/unit/test_app_holdings.py
+tests/unit/test_replace_holdings.py
+tests/unit/test_session_store.py
+>>>>>>> 821ccea59838dd81a7c94254e5e0b1cf088c4484
 
 
 === git diff --stat (unstaged) ===
@@ -38,12 +67,21 @@ At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
     + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
+<<<<<<< HEAD
  app/streamlit_app.py  |  17 ++++++-
  pyproject.toml        |   1 +
  review_output.txt     | 135 ++++++++------------------------------------------
  src/copilot/domain.py |  13 +++++
  uv.lock               |  74 +++++++++++++++++++++++++++
  5 files changed, 126 insertions(+), 114 deletions(-)
+=======
+ app/streamlit_app.py         |  25 +++++++-
+ docs/PLAN.md                 |   5 +-
+ docs/notes.md                |   4 ++
+ review_output.txt            | 132 +++++++------------------------------------
+ src/copilot/db/repository.py |  70 +++++++++++++----------
+ 5 files changed, 90 insertions(+), 146 deletions(-)
+>>>>>>> 821ccea59838dd81a7c94254e5e0b1cf088c4484
 
 
 === git diff --cached --stat (staged) ===
@@ -74,6 +112,7 @@ rootdir: D:\Projects\portfolio-copilot
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.15.1
+<<<<<<< HEAD
 collected 196 items
 
 tests\unit\test_calendar.py ..............                               [  7%]
@@ -88,6 +127,23 @@ tests\unit\test_settings_loader.py ..........                            [ 99%]
 tests\unit\test_smoke.py .                                               [100%]
 
 ============================= 196 passed in 4.93s =============================
+=======
+collected 266 items
+
+tests\unit\test_app_holdings.py .......................                  [  8%]
+tests\unit\test_config.py .........                                      [ 12%]
+tests\unit\test_domain.py .............................................. [ 29%]
+.........................                                                [ 38%]
+tests\unit\test_replace_holdings.py ................                     [ 44%]
+tests\unit\test_repository.py .......................................... [ 60%]
+...................                                                      [ 67%]
+tests\unit\test_session_store.py ....................................... [ 82%]
+....................................                                     [ 95%]
+tests\unit\test_settings_loader.py ..........                            [ 99%]
+tests\unit\test_smoke.py .                                               [100%]
+
+============================= 266 passed in 5.75s =============================
+>>>>>>> 821ccea59838dd81a7c94254e5e0b1cf088c4484
 
 
 === ruff check ===
@@ -103,7 +159,9 @@ src/copilot/config.py:1:"""Application settings. Reads environment variables onl
 (no output)
 
 === skip/xfail in tests/ (each hit must be intentional) ===
-(no output)
+tests/unit/test_repository.py:202:    holding = holding.model_copy(update={"ticker": ticker})  # model_copy skips validation
+tests/unit/test_repository.py:213:    holding = holding.model_copy(update={"shares": shares})  # model_copy skips validation
+
 
 === network libraries in tests/ (must be opt-in/live only) ===
 tests/unit/test_config.py:26:    assert s.anthropic_api_key is None
