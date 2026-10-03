@@ -1,15 +1,26 @@
-Review evidence generated 2026-10-02T00:16:43
+Review evidence generated 2026-10-03T15:08:46
 
 === git status (short) ===
- D .github/workflows/ci.yml
  M docs/PLAN.md
  M docs/notes.md
+ M pyproject.toml
  M review_output.txt
-?? .github/workflows/ci.yaml
+ M uv.lock
+?? src/copilot/domain.py
+?? src/copilot/market_data/
+?? tests/unit/test_calendar.py
+?? tests/unit/test_domain.py
+?? tests/unit/test_price_series.py
 
 
 === untracked files ===
-.github/workflows/ci.yaml
+src/copilot/domain.py
+src/copilot/market_data/__init__.py
+src/copilot/market_data/calendar.py
+src/copilot/market_data/provider.py
+tests/unit/test_calendar.py
+tests/unit/test_domain.py
+tests/unit/test_price_series.py
 
 
 === git diff --stat (unstaged) ===
@@ -20,18 +31,32 @@ At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
     + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
- .github/workflows/ci.yml |  29 -----------
- docs/PLAN.md             |   6 +--
- docs/notes.md            |   8 +++
- review_output.txt        | 123 +++--------------------------------------------
- 4 files changed, 17 insertions(+), 149 deletions(-)
+ docs/PLAN.md      |  6 ++--
+ docs/notes.md     |  4 +++
+ pyproject.toml    |  2 ++
+ review_output.txt | 99 +++++++++----------------------------------------------
+ uv.lock           | 48 +++++++++++++++++++++++++++
+ 5 files changed, 73 insertions(+), 86 deletions(-)
 
 
 === git diff --cached --stat (staged) ===
 (no output)
 
 === pyproject.toml diff, unstaged (new dependencies?) ===
-(no output)
+diff --git a/pyproject.toml b/pyproject.toml
+index 74e45b7..4e85c47 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -5,6 +5,8 @@ description = "Single-user portfolio risk dashboard with a verified, tool-callin
+ readme = "README.md"
+ requires-python = ">=3.12"
+ dependencies = [
++    "exchange-calendars>=4.13.2",
++    "pandas>=3.0.6",
+     "pydantic-settings>=2.15.0",
+     "streamlit",
+ ]
+
 
 === pyproject.toml diff, staged (new dependencies?) ===
 (no output)
@@ -43,13 +68,17 @@ rootdir: D:\Projects\portfolio-copilot
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.15.1
-collected 20 items
+collected 129 items
 
-tests\unit\test_config.py .........                                      [ 45%]
-tests\unit\test_settings_loader.py ..........                            [ 95%]
+tests\unit\test_calendar.py ..............                               [ 10%]
+tests\unit\test_config.py .........                                      [ 17%]
+tests\unit\test_domain.py .............................................. [ 53%]
+...........                                                              [ 62%]
+tests\unit\test_price_series.py ......................................   [ 91%]
+tests\unit\test_settings_loader.py ..........                            [ 99%]
 tests\unit\test_smoke.py .                                               [100%]
 
-============================= 20 passed in 0.61s ==============================
+============================= 129 passed in 1.62s =============================
 
 
 === ruff check ===

@@ -707,14 +707,16 @@ Any material departure from this plan gets explained before it's made.
   - [x] 0.2
   - [x] 0.3
 - [ ] M1: 1.1 · 1.2 · 1.3 · 1.4
-- [ ] M2: 2.1 · 2.2 · 2.3 · 2.4 · 2.5
+- [ ] M2:
+  - [x] 2.1
+  - [ ] 2.2 · 2.3 · 2.4 · 2.5
 - [ ] M3: 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 3.8 · 3.9 · 3.10
 - [ ] M4: 4.1 · 4.2 · 4.3 · 4.4
 - [ ] M5: 5.1 · 5.2 · 5.3 · 5.4 · 5.5
 - [ ] M6: 6.1 · 6.2
 - [ ] M7: 7.1 · 7.2 · 7.3
 
-**Current task:** 0.3 review passed · **Next:** 1.1
+**Current task:** 2.1 review passed (done ahead of M1 as an approved sequencing exception) · **Next:** 1.1
 
 ---
 

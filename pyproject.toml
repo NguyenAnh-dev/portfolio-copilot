@@ -5,6 +5,8 @@ description = "Single-user portfolio risk dashboard with a verified, tool-callin
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "exchange-calendars>=4.13.2",
+    "pandas>=3.0.6",
     "pydantic-settings>=2.15.0",
     "streamlit",
 ]
