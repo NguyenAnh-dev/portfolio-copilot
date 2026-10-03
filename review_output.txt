@@ -1,24 +1,31 @@
-Review evidence generated 2026-10-02T11:26:51
+Review evidence generated 2026-10-02T18:08:19
 
 === git status (short) ===
+ M app/streamlit_app.py
  M docs/PLAN.md
  M docs/notes.md
- M pyproject.toml
  M review_output.txt
- M uv.lock
-?? src/copilot/db/
-?? src/copilot/domain.py
-?? tests/unit/test_domain.py
-?? tests/unit/test_repository.py
+ M src/copilot/db/repository.py
+?? app/components/
+?? app/sample_portfolios.py
+?? app/storage.py
+?? src/copilot/db/protocol.py
+?? src/copilot/db/session_store.py
+?? tests/unit/test_app_holdings.py
+?? tests/unit/test_replace_holdings.py
+?? tests/unit/test_session_store.py
 
 
 === untracked files ===
-src/copilot/db/__init__.py
-src/copilot/db/repository.py
-src/copilot/db/schema.py
-src/copilot/domain.py
-tests/unit/test_domain.py
-tests/unit/test_repository.py
+app/components/__init__.py
+app/components/holdings_editor.py
+app/sample_portfolios.py
+app/storage.py
+src/copilot/db/protocol.py
+src/copilot/db/session_store.py
+tests/unit/test_app_holdings.py
+tests/unit/test_replace_holdings.py
+tests/unit/test_session_store.py
 
 
 === git diff --stat (unstaged) ===
@@ -29,31 +36,19 @@ At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
     + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
- docs/PLAN.md      | 14 ++++++--
- docs/notes.md     |  4 +++
- pyproject.toml    |  1 +
- review_output.txt | 97 ++++++++-----------------------------------------------
- uv.lock           | 74 ++++++++++++++++++++++++++++++++++++++++++
- 5 files changed, 104 insertions(+), 86 deletions(-)
+ app/streamlit_app.py         |  25 +++++++-
+ docs/PLAN.md                 |   5 +-
+ docs/notes.md                |   4 ++
+ review_output.txt            | 132 +++++++------------------------------------
+ src/copilot/db/repository.py |  70 +++++++++++++----------
+ 5 files changed, 90 insertions(+), 146 deletions(-)
 
 
 === git diff --cached --stat (staged) ===
 (no output)
 
 === pyproject.toml diff, unstaged (new dependencies?) ===
-diff --git a/pyproject.toml b/pyproject.toml
-index 74e45b7..ecf8fbe 100644
---- a/pyproject.toml
-+++ b/pyproject.toml
-@@ -6,6 +6,7 @@ readme = "README.md"
- requires-python = ">=3.12"
- dependencies = [
-     "pydantic-settings>=2.15.0",
-+    "sqlalchemy>=2.1.2",
-     "streamlit",
- ]
- 
-
+(no output)
 
 === pyproject.toml diff, staged (new dependencies?) ===
 (no output)
@@ -65,17 +60,21 @@ rootdir: D:\Projects\portfolio-copilot
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.15.1
-collected 152 items
+collected 266 items
 
-tests\unit\test_config.py .........                                      [  5%]
-tests\unit\test_domain.py .............................................. [ 36%]
-.........................                                                [ 52%]
-tests\unit\test_repository.py .......................................... [ 80%]
-...................                                                      [ 92%]
+tests\unit\test_app_holdings.py .......................                  [  8%]
+tests\unit\test_config.py .........                                      [ 12%]
+tests\unit\test_domain.py .............................................. [ 29%]
+.........................                                                [ 38%]
+tests\unit\test_replace_holdings.py ................                     [ 44%]
+tests\unit\test_repository.py .......................................... [ 60%]
+...................                                                      [ 67%]
+tests\unit\test_session_store.py ....................................... [ 82%]
+....................................                                     [ 95%]
 tests\unit\test_settings_loader.py ..........                            [ 99%]
 tests\unit\test_smoke.py .                                               [100%]
 
-============================= 152 passed in 4.82s =============================
+============================= 266 passed in 5.75s =============================
 
 
 === ruff check ===
