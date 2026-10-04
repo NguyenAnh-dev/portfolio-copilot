@@ -702,36 +702,25 @@ Any material departure from this plan gets explained before it's made.
 
 ## Progress checklist
 
-- [ ] M0:
+- [x] M0:
   - [x] 0.1
   - [x] 0.2
   - [x] 0.3
-<<<<<<< HEAD
 - [x] M1:
-=======
-- [ ] M1:
->>>>>>> 821ccea59838dd81a7c94254e5e0b1cf088c4484
   - [x] 1.1
   - [x] 1.2
   - [x] 1.3
   - [x] 1.4
-<<<<<<< HEAD
 - [ ] M2:
   - [x] 2.1
   - [ ] 2.2 · 2.3 · 2.4 · 2.5
-=======
-- [ ] M2: 2.1 · 2.2 · 2.3 · 2.4 · 2.5
->>>>>>> 821ccea59838dd81a7c94254e5e0b1cf088c4484
 - [ ] M3: 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 3.8 · 3.9 · 3.10
 - [ ] M4: 4.1 · 4.2 · 4.3 · 4.4
 - [ ] M5: 5.1 · 5.2 · 5.3 · 5.4 · 5.5
 - [ ] M6: 6.1 · 6.2
 - [ ] M7: 7.1 · 7.2 · 7.3
 
-<<<<<<< HEAD
 **Current task:** 1.4 review passed (M1 complete; 2.1 was done ahead of it as an approved sequencing exception) · **Next:** 2.2
-=======
-**Current task:** 1.4 review passed · **Next:** 2.1
 
 ### Deferred items (noted during Task 1.2 planning)
 
@@ -740,7 +729,6 @@ These are pointers for later tasks. They do not change the scope of any task abo
 - **Task 1.3:** Extract the shared holdings-repository interface (a `Protocol`) once `SessionHoldingsStore` exists. Task 1.2 builds the concrete SQLite `HoldingsRepository` only, so the interface is shaped by two real implementations.
 - **Task 2.4:** Add the `PriceSeries`, `PriceBar` and `SecurityInfo` tables with the versioned cache. Task 1.2's schema covers only `portfolios` and `holdings`.
 - **Decided (user, during Task 1.2 review):** `Holding` uses `validate_assignment=True`, so assignment after construction is validated. `frozen=True` was not chosen. `model_copy(update=...)` and `model_construct()` still skip validation, so storage layers keep re-validating before they write.
->>>>>>> 821ccea59838dd81a7c94254e5e0b1cf088c4484
 
 ---
 

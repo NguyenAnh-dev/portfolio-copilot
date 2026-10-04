@@ -54,6 +54,39 @@ def test_shares_keep_their_exact_decimal_text(store):
     assert str(store.list_holdings()[0].shares) == "0.100000"
 
 
+def test_deleted_ids_are_not_reused(store):
+    first = store.add_holding(new("TSLA", "1"))
+    store.delete_holding(first.id)
+    second = store.add_holding(new("TSLA", "1"))
+    assert second.id != first.id
+    # The old id must stay dead: a stale page holding it cannot reach the new holding.
+    with pytest.raises(HoldingNotFoundError):
+        store.delete_holding(first.id)
+    assert [h.id for h in store.list_holdings()] == [second.id]
+
+
+def test_deleting_the_newest_holding_does_not_free_its_id(store):
+    store.add_holding(new("AAPL", "1"))
+    newest = store.add_holding(new("TSLA", "1"))
+    store.delete_holding(newest.id)
+    assert store.add_holding(new("MSFT", "1")).id > newest.id
+
+
+def test_ids_are_not_reused_after_replacing_every_holding(store):
+    old = store.add_holding(new("TSLA", "1"))
+    replaced = store.replace_holdings([new("AAPL", "2")])
+    assert replaced[0].id > old.id
+    with pytest.raises(HoldingNotFoundError):
+        store.update_holding(Holding(id=old.id, ticker="TSLA", shares="5"))
+
+
+def test_decimal_sum_stays_exact_after_round_trip(store):
+    # Floats would give 0.30000000000000004.
+    store.add_holding(new("TSLA", "0.1"))
+    store.add_holding(new("AAPL", "0.2"))
+    assert sum(h.shares for h in store.list_holdings()) == Decimal("0.3")
+
+
 def test_duplicate_ticker_is_rejected_and_nothing_extra_is_saved(store):
     store.add_holding(new("TSLA", "10"))
     with pytest.raises(DuplicateTickerError):

@@ -1,16 +1,8 @@
-<<<<<<< HEAD
-"""The holdings-store interface shared by the SQLite repository and the session store."""
-
-from typing import Protocol, runtime_checkable
-
-from copilot.domain import Holding, HoldingRecord
-=======
 """The storage interface for saved holdings, shared by every backend."""
 
 from typing import Protocol
 
 from copilot.domain import Holding
->>>>>>> 821ccea59838dd81a7c94254e5e0b1cf088c4484
 
 
 class DuplicateTickerError(ValueError):
@@ -18,34 +10,6 @@ class DuplicateTickerError(ValueError):
 
 
 class HoldingNotFoundError(LookupError):
-<<<<<<< HEAD
-    """No holding has the given id."""
-
-
-@runtime_checkable
-class HoldingsStore(Protocol):
-    """CRUD for the single portfolio's holdings. Tickers are unique within the portfolio."""
-
-    def list_holdings(self) -> list[HoldingRecord]:
-        """All holdings, ordered by ticker."""
-        ...
-
-    def add_holding(self, holding: Holding) -> HoldingRecord:
-        """Store a new holding. Raises DuplicateTickerError if the ticker is already held."""
-        ...
-
-    def update_holding(self, holding_id: int, holding: Holding) -> HoldingRecord:
-        """Replace the ticker and shares of an existing holding.
-
-        Raises HoldingNotFoundError for an unknown id and DuplicateTickerError if the new
-        ticker belongs to a different holding.
-        """
-        ...
-
-    def delete_holding(self, holding_id: int) -> None:
-        """Remove a holding. Raises HoldingNotFoundError for an unknown id."""
-        ...
-=======
     """No saved holding has the requested id."""
 
 
@@ -96,4 +60,3 @@ def revalidated(holding: Holding) -> Holding:
     un-normalized ticker or invalid shares; nothing reaches storage unchecked.
     """
     return Holding(ticker=holding.ticker, shares=holding.shares)
->>>>>>> 821ccea59838dd81a7c94254e5e0b1cf088c4484

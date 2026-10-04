@@ -1,117 +1,3 @@
-<<<<<<< HEAD
-"""Holdings editor: add, edit shares, delete, and load a sample portfolio. UI only."""
-
-from collections.abc import Sequence
-
-import streamlit as st
-from pydantic import ValidationError
-
-from copilot.db.protocol import DuplicateTickerError, HoldingNotFoundError, HoldingsStore
-from copilot.domain import Holding, HoldingRecord
-
-FLASH_KEY = "holdings_flash"
-ADD_TICKER_KEY = "add_ticker"
-ADD_SHARES_KEY = "add_shares"
-
-
-def _flash(kind: str, message: str) -> None:
-    st.session_state[FLASH_KEY] = (kind, message)
-
-
-def _describe(error: Exception) -> str:
-    if isinstance(error, ValidationError):
-        return "; ".join(
-            f"{item['loc'][0]}: {item['msg'].removeprefix('Value error, ')}"
-            for item in error.errors()
-        )
-    return str(error)
-
-
-def _add(store: HoldingsStore) -> None:
-    try:
-        holding = Holding(
-            ticker=st.session_state[ADD_TICKER_KEY], shares=st.session_state[ADD_SHARES_KEY]
-        )
-        record = store.add_holding(holding)
-    except (ValidationError, DuplicateTickerError) as error:
-        _flash("error", _describe(error))
-        return
-    st.session_state[ADD_TICKER_KEY] = ""
-    st.session_state[ADD_SHARES_KEY] = ""
-    _flash("success", f"Added {record.ticker}.")
-
-
-def _save(store: HoldingsStore, record: HoldingRecord) -> None:
-    try:
-        holding = Holding(ticker=record.ticker, shares=st.session_state[f"shares_{record.id}"])
-        updated = store.update_holding(record.id, holding)
-    except (ValidationError, DuplicateTickerError, HoldingNotFoundError) as error:
-        _flash("error", _describe(error))
-        return
-    _flash("success", f"Updated {updated.ticker} to {updated.shares} shares.")
-
-
-def _delete(store: HoldingsStore, record: HoldingRecord) -> None:
-    try:
-        store.delete_holding(record.id)
-    except HoldingNotFoundError as error:
-        _flash("error", _describe(error))
-        return
-    _flash("success", f"Deleted {record.ticker}.")
-
-
-def _load_sample(store: HoldingsStore, sample: Sequence[Holding]) -> None:
-    if store.list_holdings():
-        _flash("error", "The sample can only be loaded into an empty portfolio.")
-        return
-    for holding in sample:
-        store.add_holding(holding)
-    _flash("success", "Loaded the sample portfolio.")
-
-
-def render_holdings_editor(store: HoldingsStore, sample: Sequence[Holding]) -> None:
-    """Render the editor for `store`. All changes go through the store's validated interface."""
-    st.subheader("Holdings")
-
-    flash = st.session_state.pop(FLASH_KEY, None)
-    if flash is not None:
-        kind, message = flash
-        (st.success if kind == "success" else st.error)(message)
-
-    with st.form("add_holding", clear_on_submit=False):
-        ticker_col, shares_col, button_col = st.columns([2, 2, 1], vertical_alignment="bottom")
-        ticker_col.text_input("Ticker", key=ADD_TICKER_KEY, placeholder="e.g. AAPL")
-        shares_col.text_input(
-            "Shares", key=ADD_SHARES_KEY, placeholder="e.g. 10 or 2.5 (up to 6 decimals)"
-        )
-        button_col.form_submit_button("Add", on_click=_add, args=(store,))
-
-    records = store.list_holdings()
-    if not records:
-        st.info("No holdings yet. Add one above, or start from a sample.")
-        st.button("Load sample portfolio", on_click=_load_sample, args=(store, sample))
-        st.caption("Illustrative share counts only, not real holdings.")
-        return
-
-    header = st.columns([2, 3, 1, 1])
-    header[0].caption("Ticker")
-    header[1].caption("Shares")
-    for record in records:
-        ticker_col, shares_col, save_col, delete_col = st.columns(
-            [2, 3, 1, 1], vertical_alignment="center"
-        )
-        ticker_col.markdown(f"**{record.ticker}**")
-        shares_col.text_input(
-            f"Shares for {record.ticker}",
-            value=str(record.shares),
-            key=f"shares_{record.id}",
-            label_visibility="collapsed",
-        )
-        save_col.button("Save", key=f"save_{record.id}", on_click=_save, args=(store, record))
-        delete_col.button(
-            "Delete", key=f"delete_{record.id}", on_click=_delete, args=(store, record)
-        )
-=======
 """Holdings editor: table, add, edit, delete, and load-sample controls. UI only."""
 
 import streamlit as st
@@ -123,11 +9,15 @@ from copilot.domain import Holding
 from sample_portfolios import replace_with_sample, sample_for_mode
 
 _FLASH_KEY = "holdings_flash"
+_SEEN_KEY = "holdings_last_rendered"
+_CONFIRM_GEN_KEY = "sample_confirm_generation"
+_OWN_CHANGE_KEY = "holdings_changed_by_this_page"
 
 
 def _flash(kind: str, message: str) -> None:
     """Keep a message across the rerun that follows every change."""
     st.session_state[_FLASH_KEY] = (kind, message)
+    st.session_state[_OWN_CHANGE_KEY] = True  # the holdings the user sees next are expected
     st.rerun()
 
 
@@ -183,7 +73,23 @@ def _edit_delete(storage: HoldingsStorage, holdings: list[Holding]) -> None:
             _flash("success", f"Deleted {chosen.ticker}.")
 
 
-def _sample_section(storage: HoldingsStorage, app_mode: str, has_holdings: bool) -> None:
+def _holdings_changed_since_last_render(holdings: list[Holding]) -> bool:
+    """True if the saved holdings were changed behind this page's back since its last run.
+
+    A button click reruns the whole script, so holdings read during that run are already fresh.
+    The previous run's list is kept in session state to see what the user actually looked at
+    when deciding to replace. The comparison includes ids and timestamps, so edits count too.
+    Changes made through this page itself are expected and do not count.
+    """
+    previous = st.session_state.get(_SEEN_KEY)
+    st.session_state[_SEEN_KEY] = holdings
+    own_change = st.session_state.pop(_OWN_CHANGE_KEY, False)
+    return previous is not None and previous != holdings and not own_change
+
+
+def _sample_section(
+    storage: HoldingsStorage, app_mode: str, has_holdings: bool, stale: bool
+) -> None:
     sample = sample_for_mode(app_mode)
     st.markdown("**Sample portfolio**")
     st.caption(sample.label)
@@ -191,10 +97,25 @@ def _sample_section(storage: HoldingsStorage, app_mode: str, has_holdings: bool)
         [{"Ticker": t, "Shares": s} for t, s in sample.positions],
         hide_index=True,
     )
+    if stale:
+        # A new checkbox key starts unticked: confirmation given for an older portfolio
+        # must not carry over to the one now on screen.
+        st.session_state[_CONFIRM_GEN_KEY] = st.session_state.get(_CONFIRM_GEN_KEY, 0) + 1
     confirmed = True
     if has_holdings:
-        confirmed = st.checkbox("Replace my current holdings with the sample")
-    if st.button("Load sample portfolio", disabled=not confirmed):
+        confirmed = st.checkbox(
+            "Replace my current holdings with the sample",
+            key=f"replace_sample_confirmed_{st.session_state.get(_CONFIRM_GEN_KEY, 0)}",
+        )
+    if stale:
+        st.warning(
+            "Your holdings changed since this page was last shown. Review the current holdings "
+            "above, then confirm and load the sample again if you still want to replace them."
+        )
+    clicked = st.button("Load sample portfolio", disabled=not confirmed)
+    # Even if the button is enabled (e.g. the portfolio is now empty), a click made against an
+    # outdated page is not honored; the page has just been rerendered with the current state.
+    if clicked and not stale:
         try:
             replace_with_sample(storage, app_mode)
         except (ValueError, SQLAlchemyError) as exc:
@@ -212,6 +133,7 @@ def render_holdings_editor(storage: HoldingsStorage, app_mode: str) -> None:
     _show_flash()
 
     holdings = storage.list_holdings()
+    stale = _holdings_changed_since_last_render(holdings)
     if holdings:
         st.dataframe(
             [{"Ticker": h.ticker, "Shares": str(h.shares)} for h in holdings],
@@ -223,5 +145,4 @@ def render_holdings_editor(storage: HoldingsStorage, app_mode: str) -> None:
     _add_form(storage)
     if holdings:
         _edit_delete(storage, holdings)
-    _sample_section(storage, app_mode, bool(holdings))
->>>>>>> 821ccea59838dd81a7c94254e5e0b1cf088c4484
+    _sample_section(storage, app_mode, bool(holdings), stale)

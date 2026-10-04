@@ -165,6 +165,23 @@ def test_default_portfolio_uses_spy_benchmark(db_url):
         assert conn.execute(text("SELECT benchmark_ticker FROM portfolios")).scalar_one() == "SPY"
 
 
+def test_holdings_table_uses_sqlite_autoincrement(db_url):
+    HoldingsRepository(db_url)
+    with create_engine(db_url).connect() as conn:
+        ddl = conn.execute(
+            text("SELECT sql FROM sqlite_master WHERE type='table' AND name='holdings'")
+        ).scalar_one()
+    assert "AUTOINCREMENT" in ddl
+
+
+def test_ids_stay_unique_across_a_reopened_database(db_url):
+    first = HoldingsRepository(db_url)
+    newest = first.add_holding(new("TSLA"))
+    first.delete_holding(newest.id)
+    reopened = HoldingsRepository(db_url)
+    assert reopened.add_holding(new("TSLA")).id > newest.id
+
+
 def test_separate_database_files_do_not_share_data(tmp_path):
     a = HoldingsRepository(f"sqlite:///{tmp_path / 'a.sqlite'}")
     b = HoldingsRepository(f"sqlite:///{tmp_path / 'b.sqlite'}")
