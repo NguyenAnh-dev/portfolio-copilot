@@ -6,6 +6,7 @@ from copilot.db.schema import MIGRATION_REQUIRED_MESSAGE, DatabaseMigrationRequi
 from copilot.db.session_store import SessionHoldingsStore
 from settings_loader import load_settings
 from storage import DEFAULT_DB_PATH, sqlite_engine
+from validator_wiring import build_ticker_validator
 
 
 @st.cache_resource
@@ -33,4 +34,5 @@ except DatabaseMigrationRequiredError:
     # could write to it.
     st.error(MIGRATION_REQUIRED_MESSAGE)
     st.stop()
-render_holdings_editor(storage, settings.app_mode)
+validator = build_ticker_validator(settings.app_mode, _local_engine)
+render_holdings_editor(storage, settings.app_mode, validator)

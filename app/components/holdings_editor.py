@@ -6,6 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from copilot.db.protocol import DuplicateTickerError, HoldingNotFoundError, HoldingsStorage
 from copilot.domain import Holding
+from copilot.validation import TickerValidator
 from sample_portfolios import replace_with_sample, sample_for_mode
 
 _FLASH_KEY = "holdings_flash"
@@ -33,14 +34,19 @@ def _validation_message(exc: ValidationError) -> str:
     return "; ".join(e["msg"].removeprefix("Value error, ") for e in exc.errors())
 
 
-def _add_form(storage: HoldingsStorage) -> None:
+def _add_form(storage: HoldingsStorage, validator: TickerValidator) -> None:
     with st.form("add_holding", clear_on_submit=True):
         st.markdown("**Add a holding**")
         ticker = st.text_input("Ticker")
         shares = st.text_input("Shares", help="Up to 6 decimal places.")
         if st.form_submit_button("Add holding"):
             try:
-                saved = storage.add_holding(Holding(ticker=ticker, shares=shares))
+                holding = Holding(ticker=ticker, shares=shares)
+                rejection = validator.check(holding.ticker)
+                if rejection is not None:
+                    st.error(rejection)
+                    return
+                saved = storage.add_holding(holding)
             except ValidationError as exc:
                 st.error(_validation_message(exc))
             except DuplicateTickerError as exc:
@@ -49,7 +55,9 @@ def _add_form(storage: HoldingsStorage) -> None:
                 _flash("success", f"Added {saved.ticker}.")
 
 
-def _edit_delete(storage: HoldingsStorage, holdings: list[Holding]) -> None:
+def _edit_delete(
+    storage: HoldingsStorage, holdings: list[Holding], validator: TickerValidator
+) -> None:
     st.markdown("**Edit or delete a holding**")
     chosen = st.selectbox("Holding", holdings, format_func=lambda h: h.ticker)
     with st.form(f"edit_holding_{chosen.id}"):
@@ -57,7 +65,14 @@ def _edit_delete(storage: HoldingsStorage, holdings: list[Holding]) -> None:
         shares = st.text_input("Shares", value=str(chosen.shares))
         if st.form_submit_button("Save changes"):
             try:
-                saved = storage.update_holding(Holding(id=chosen.id, ticker=ticker, shares=shares))
+                edited = Holding(id=chosen.id, ticker=ticker, shares=shares)
+                # Only a changed ticker is a new listing to verify; a shares edit is not.
+                if edited.ticker != chosen.ticker:
+                    rejection = validator.check(edited.ticker)
+                    if rejection is not None:
+                        st.error(rejection)
+                        return
+                saved = storage.update_holding(edited)
             except ValidationError as exc:
                 st.error(_validation_message(exc))
             except (DuplicateTickerError, HoldingNotFoundError) as exc:
@@ -124,7 +139,9 @@ def _sample_section(
             _flash("success", "Sample portfolio loaded.")
 
 
-def render_holdings_editor(storage: HoldingsStorage, app_mode: str) -> None:
+def render_holdings_editor(
+    storage: HoldingsStorage, app_mode: str, validator: TickerValidator
+) -> None:
     st.header("Holdings")
     if app_mode == "demo":
         st.caption("Demo mode: holdings are kept only for this browser session.")
@@ -142,7 +159,7 @@ def render_holdings_editor(storage: HoldingsStorage, app_mode: str) -> None:
     else:
         st.info("No holdings yet. Add one below or load the sample portfolio.")
 
-    _add_form(storage)
+    _add_form(storage, validator)
     if holdings:
-        _edit_delete(storage, holdings)
+        _edit_delete(storage, holdings, validator)
     _sample_section(storage, app_mode, bool(holdings), stale)

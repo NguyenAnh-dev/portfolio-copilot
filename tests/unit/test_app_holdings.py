@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,14 @@ from copilot.db.protocol import DuplicateTickerError
 from copilot.db.repository import HoldingsRepository
 from copilot.db.session_store import SessionHoldingsStore
 from copilot.domain import Holding
+from copilot.market_data.provider import (
+    ProviderUnavailable,
+    RateLimited,
+    SecurityInfo,
+    UnknownTicker,
+)
+from copilot.market_data.service import VersionedInfo
+from copilot.validation import LocalTickerValidator
 from sample_portfolios import DEMO_SAMPLE, LOCAL_SAMPLE, replace_with_sample, sample_for_mode
 from storage import DEFAULT_DB_PATH, PROJECT_ROOT, sqlite_engine
 
@@ -101,19 +110,19 @@ def test_demo_sessions_do_not_share_holdings(monkeypatch):
     monkeypatch.setenv("APP_MODE", "demo")
     first = AppTest.from_file(APP_FILE, default_timeout=30).run()
     second = AppTest.from_file(APP_FILE, default_timeout=30).run()
-    _text_input(first, "Ticker").set_value("TSLA")
+    _text_input(first, "Ticker").set_value("IDX.DEMO")
     _text_input(first, "Shares").set_value("2")
     first.button[0].click().run()
-    assert _pairs(_store(first)) == [("TSLA", "2")]
+    assert _pairs(_store(first)) == [("IDX.DEMO", "2")]
     assert _store(second).list_holdings() == []
     assert _store(first) is not _store(second)
 
 
 def test_add_holding(demo_app):
-    _text_input(demo_app, "Ticker").set_value(" tsla ")
+    _text_input(demo_app, "Ticker").set_value(" idx.demo ")
     _text_input(demo_app, "Shares").set_value("2.5")
     demo_app.button[0].click().run()
-    assert _pairs(_store(demo_app)) == [("TSLA", "2.5")]
+    assert _pairs(_store(demo_app)) == [("IDX.DEMO", "2.5")]
     assert not demo_app.exception
 
 
@@ -126,12 +135,12 @@ def test_add_rejects_invalid_input_with_a_message(demo_app):
 
 
 def test_add_rejects_duplicate_ticker(demo_app):
-    _store(demo_app).add_holding(Holding(ticker="TSLA", shares="1"))
+    _store(demo_app).add_holding(Holding(ticker="IDX.DEMO", shares="1"))
     demo_app.run()
-    _text_input(demo_app, "Ticker").set_value("tsla")
+    _text_input(demo_app, "Ticker").set_value("idx.demo")
     _text_input(demo_app, "Shares").set_value("2")
     demo_app.button[0].click().run()
-    assert _pairs(_store(demo_app)) == [("TSLA", "1")]
+    assert _pairs(_store(demo_app)) == [("IDX.DEMO", "1")]
     assert any("already in the portfolio" in e.value for e in demo_app.error)
 
 
@@ -227,18 +236,18 @@ def test_no_stale_warning_when_nothing_changed_since_render(demo_app):
 
 
 def test_own_add_edit_and_delete_do_not_trigger_the_stale_warning(demo_app):
-    _text_input(demo_app, "Ticker").set_value("TSLA")
+    _text_input(demo_app, "Ticker").set_value("IDX.DEMO")
     _text_input(demo_app, "Shares").set_value("2")
     demo_app.button[0].click().run()
-    assert _pairs(_store(demo_app)) == [("TSLA", "2")]
+    assert _pairs(_store(demo_app)) == [("IDX.DEMO", "2")]
     assert not _stale_warning(demo_app)
 
     [t for t in demo_app.text_input if t.label == "Shares"][1].set_value("3")
     demo_app.button[1].click().run()
-    assert _pairs(_store(demo_app)) == [("TSLA", "3")]
+    assert _pairs(_store(demo_app)) == [("IDX.DEMO", "3")]
     assert not _stale_warning(demo_app)
 
-    _button(demo_app, "Delete TSLA").click().run()
+    _button(demo_app, "Delete IDX.DEMO").click().run()
     assert _store(demo_app).list_holdings() == []
     assert not _stale_warning(demo_app)
 
@@ -317,9 +326,40 @@ def test_page_shows_an_error_and_keeps_holdings_when_sample_loading_fails(
 # --- the page, run headless in local mode on a temp database -----------------------------------
 
 
+class _SyntheticListings:
+    """Offline stand-in for the market-data service: synthetic listing data, no network."""
+
+    def __init__(self, listings):
+        self._listings = listings
+
+    def get_info(self, ticker):
+        if ticker not in self._listings:
+            raise UnknownTicker(ticker)
+        quote_type, currency, exchange = self._listings[ticker]
+        info = SecurityInfo(ticker, "Synthetic Co", quote_type, currency, exchange, None)
+        return VersionedInfo(info, datetime(2026, 1, 2, tzinfo=UTC))
+
+
+LISTINGS = {
+    "AAPL": ("EQUITY", "USD", "NMS"),
+    "MSFT": ("EQUITY", "USD", "NMS"),
+    "ZZMF": ("MUTUALFUND", "USD", None),
+    "ZZEU": ("EQUITY", "EUR", "NMS"),
+    "ZZLN": ("EQUITY", "USD", "LSE"),
+}
+
+
+def _use_synthetic_listings(monkeypatch):
+    monkeypatch.setattr(
+        "validator_wiring.build_ticker_validator",
+        lambda app_mode, engine_factory: LocalTickerValidator(_SyntheticListings(LISTINGS)),
+    )
+
+
 def _local_app(monkeypatch, db_path):
     monkeypatch.setenv("APP_MODE", "local")
     monkeypatch.setattr("storage.DEFAULT_DB_PATH", db_path)
+    _use_synthetic_listings(monkeypatch)
     st.cache_resource.clear()  # the engine cache is shared across runs in this process
     app = AppTest.from_file(APP_FILE, default_timeout=30)
     app.run()
@@ -469,3 +509,156 @@ def test_local_page_keeps_saved_holdings_when_sample_loading_fails(monkeypatch, 
 
     assert any("your holdings are unchanged" in e.value for e in app.error)
     assert _saved(local_db) == [("ZZZ", "1")]
+
+
+# --- ticker validation wired into the page -------------------------------------------------------
+
+
+def test_demo_page_rejects_a_ticker_outside_the_demo_dataset(demo_app):
+    _text_input(demo_app, "Ticker").set_value("AAPL")
+    _text_input(demo_app, "Shares").set_value("1")
+    demo_app.button[0].click().run()
+    assert _store(demo_app).list_holdings() == []
+    assert any(
+        e.value.startswith("Not available in the demo dataset. Supported tickers: ")
+        for e in demo_app.error
+    )
+
+
+def test_demo_page_rejects_changing_a_holding_to_an_unsupported_ticker(demo_app):
+    _store(demo_app).add_holding(Holding(ticker="IDX.DEMO", shares="1"))
+    demo_app.run()
+    [t for t in demo_app.text_input if t.label == "Ticker"][1].set_value("TSLA")
+    demo_app.button[1].click().run()
+    assert _pairs(_store(demo_app)) == [("IDX.DEMO", "1")]
+    assert any("Not available in the demo dataset" in e.value for e in demo_app.error)
+
+
+@pytest.mark.parametrize(
+    ("ticker", "fragment"),
+    [
+        ("XXXXQ", "not found"),
+        ("ZZMF", "Mutualfund"),
+        ("ZZEU", "EUR"),
+        ("ZZLN", "Cannot confirm a supported US listing."),
+    ],
+)
+def test_local_page_rejects_ineligible_tickers_and_saves_nothing(
+    monkeypatch, local_db, ticker, fragment
+):
+    app = _local_app(monkeypatch, local_db)
+    _text_input(app, "Ticker").set_value(ticker)
+    _text_input(app, "Shares").set_value("1")
+    app.button[0].click().run()
+    assert not app.exception
+    assert any(fragment in e.value for e in app.error)
+    assert _saved(local_db) == []
+
+
+def test_local_page_rejects_a_provider_outage_instead_of_accepting_the_ticker(
+    monkeypatch, local_db
+):
+    app = _local_app(monkeypatch, local_db)
+
+    class _Down:
+        def get_info(self, ticker):
+            raise ProviderUnavailable("down")
+
+    monkeypatch.setattr(
+        "validator_wiring.build_ticker_validator",
+        lambda app_mode, engine_factory: LocalTickerValidator(_Down()),
+    )
+    _text_input(app, "Ticker").set_value("AAPL")
+    _text_input(app, "Shares").set_value("1")
+    app.button[0].click().run()
+    assert any("Cannot verify AAPL" in e.value for e in app.error)
+    assert _saved(local_db) == []
+
+
+def test_local_page_rejects_changing_a_holding_to_an_ineligible_ticker(monkeypatch, local_db):
+    app = _local_app(monkeypatch, local_db)
+    HoldingsRepository(sqlite_engine(local_db)).add_holding(Holding(ticker="AAPL", shares="1"))
+    app.run()
+    [t for t in app.text_input if t.label == "Ticker"][1].set_value("ZZLN")
+    app.button[1].click().run()
+    assert _saved(local_db) == [("AAPL", "1")]
+    assert any("Cannot confirm a supported US listing." in e.value for e in app.error)
+
+
+def test_editing_only_the_shares_does_not_re_verify_the_ticker(monkeypatch, local_db):
+    app = _local_app(monkeypatch, local_db)
+    # A saved holding whose listing the provider can no longer vouch for stays editable.
+    HoldingsRepository(sqlite_engine(local_db)).add_holding(Holding(ticker="GONE", shares="1"))
+    app.run()
+    [t for t in app.text_input if t.label == "Shares"][1].set_value("2")
+    app.button[1].click().run()
+    assert _saved(local_db) == [("GONE", "2")]
+    assert not app.error
+
+
+# --- expired cached metadata served by the real service ---------------------------------------
+
+
+class _FlakyInfoProvider:
+    """Synthetic provider: an eligible listing for any ticker until `error` is set."""
+
+    def __init__(self):
+        self.error = None
+
+    def get_info(self, ticker):
+        if self.error is not None:
+            raise self.error
+        return SecurityInfo(ticker, "Synthetic Co", "EQUITY", "USD", "NMS", None)
+
+
+def _use_real_service_with_expired_metadata(monkeypatch, tmp_path, tickers, error):
+    """Cache every ticker's listing, let it expire, then make the provider fail with `error`."""
+    from datetime import timedelta
+
+    from copilot.market_data.cache import PriceCache
+    from copilot.market_data.service import MarketDataService
+
+    now = [datetime(2026, 1, 2, tzinfo=UTC)]
+    provider = _FlakyInfoProvider()
+    service = MarketDataService(
+        provider, PriceCache(f"sqlite:///{tmp_path / 'listings.sqlite'}"), clock=lambda: now[0]
+    )
+    for ticker in tickers:
+        service.get_info(ticker)
+    now[0] += timedelta(days=1)  # past the 12-hour age limit
+    provider.error = error
+    monkeypatch.setattr(
+        "validator_wiring.build_ticker_validator",
+        lambda app_mode, engine_factory: LocalTickerValidator(service),
+    )
+
+
+@pytest.mark.parametrize("error", [RateLimited("429"), ProviderUnavailable("down")])
+def test_local_page_rejects_an_add_verified_only_by_expired_cached_metadata(
+    monkeypatch, local_db, tmp_path, error
+):
+    app = _local_app(monkeypatch, local_db)
+    _use_real_service_with_expired_metadata(monkeypatch, tmp_path, ["AAPL"], error)
+    _text_input(app, "Ticker").set_value("AAPL")
+    _text_input(app, "Shares").set_value("1")
+    app.button[0].click().run()
+    assert not app.exception
+    assert any("Cannot verify AAPL" in e.value and "Try again later" in e.value for e in app.error)
+    assert _saved(local_db) == []
+
+
+@pytest.mark.parametrize("error", [RateLimited("429"), ProviderUnavailable("down")])
+def test_local_page_rejects_a_ticker_change_verified_only_by_expired_cached_metadata(
+    monkeypatch, local_db, tmp_path, error
+):
+    app = _local_app(monkeypatch, local_db)
+    HoldingsRepository(sqlite_engine(local_db)).add_holding(Holding(ticker="AAPL", shares="1"))
+    app.run()
+    before = _snapshot(HoldingsRepository(sqlite_engine(local_db)))
+    _use_real_service_with_expired_metadata(monkeypatch, tmp_path, ["MSFT"], error)
+    [t for t in app.text_input if t.label == "Ticker"][1].set_value("MSFT")
+    app.button[1].click().run()
+    assert not app.exception
+    assert any("Cannot verify MSFT" in e.value and "Try again later" in e.value for e in app.error)
+    assert _snapshot(HoldingsRepository(sqlite_engine(local_db))) == before
+    assert _saved(local_db) == [("AAPL", "1")]
