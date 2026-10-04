@@ -1,37 +1,53 @@
-Review evidence generated 2026-10-04T12:29:32
+Review evidence generated 2026-10-04T13:16:43
 
 === git status (short) ===
- M app/sample_portfolios.py
+ M pyproject.toml
  M review_output.txt
-?? src/copilot/market_data/synthetic_provider.py
-?? tests/unit/test_synthetic_provider.py
+ M src/copilot/market_data/provider.py
+ M uv.lock
+?? src/copilot/market_data/yfinance_provider.py
+?? tests/unit/test_yfinance_internals.py
+?? tests/unit/test_yfinance_provider.py
 
 
 === untracked files ===
-src/copilot/market_data/synthetic_provider.py
-tests/unit/test_synthetic_provider.py
+src/copilot/market_data/yfinance_provider.py
+tests/unit/test_yfinance_internals.py
+tests/unit/test_yfinance_provider.py
 
 
 === git diff --stat (unstaged) ===
-git : warning: in the working copy of 'app/sample_portfolios.py', CRLF will be replaced by LF the next time Git 
-touches it
+git : warning: in the working copy of 'review_output.txt', CRLF will be replaced by LF the next time Git touches it
 At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
 + Section "git diff --stat (unstaged)"         { git diff --stat }
 +                                                ~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
-warning: in the working copy of 'review_output.txt', CRLF will be replaced by LF the next time Git touches it
- app/sample_portfolios.py |   19 +-
- review_output.txt        | 1355 +---------------------------------------------
- 2 files changed, 11 insertions(+), 1363 deletions(-)
+ pyproject.toml                      |   1 +
+ review_output.txt                   | 111 ++-----------
+ src/copilot/market_data/provider.py |  32 ++++
+ uv.lock                             | 320 ++++++++++++++++++++++++++++++++++++
+ 4 files changed, 363 insertions(+), 101 deletions(-)
 
 
 === git diff --cached --stat (staged) ===
 (no output)
 
 === pyproject.toml diff, unstaged (new dependencies?) ===
-(no output)
+diff --git a/pyproject.toml b/pyproject.toml
+index c8f5994..56f31aa 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -10,6 +10,7 @@ dependencies = [
+     "pydantic-settings>=2.15.0",
+     "sqlalchemy>=2.1.2",
+     "streamlit",
++    "yfinance>=1.7.0",
+ ]
+ 
+ [dependency-groups]
+
 
 === pyproject.toml diff, staged (new dependencies?) ===
 (no output)
@@ -42,27 +58,29 @@ platform win32 -- Python 3.12.14, pytest-9.1.1, pluggy-1.6.0
 rootdir: D:\Projects\portfolio-copilot
 configfile: pyproject.toml
 testpaths: tests
-plugins: anyio-4.15.1
-collected 403 items
+plugins: anyio-4.15.1, platformdirs-4.12.3
+collected 445 items / 1 deselected / 444 selected
 
-tests\unit\test_app_holdings.py ..................................       [  8%]
-tests\unit\test_calendar.py ..............                               [ 11%]
-tests\unit\test_config.py .........                                      [ 14%]
-tests\unit\test_domain.py .............................................. [ 25%]
-.........................................                                [ 35%]
-tests\unit\test_price_series.py ......................................   [ 45%]
-tests\unit\test_replace_holdings.py ................                     [ 49%]
-tests\unit\test_repository.py .......................................... [ 59%]
-.....................                                                    [ 64%]
-tests\unit\test_schema_compat.py ............                            [ 67%]
-tests\unit\test_session_store.py ....................................... [ 77%]
-............................................                             [ 88%]
-tests\unit\test_settings_loader.py ..........                            [ 90%]
-tests\unit\test_smoke.py .                                               [ 91%]
-tests\unit\test_synthetic_provider.py .................................. [ 99%]
-..                                                                       [100%]
+tests\unit\test_app_holdings.py ..................................       [  7%]
+tests\unit\test_calendar.py ..............                               [ 10%]
+tests\unit\test_config.py .........                                      [ 12%]
+tests\unit\test_domain.py .............................................. [ 23%]
+.........................................                                [ 32%]
+tests\unit\test_price_series.py ......................................   [ 40%]
+tests\unit\test_replace_holdings.py ................                     [ 44%]
+tests\unit\test_repository.py .......................................... [ 54%]
+.....................                                                    [ 58%]
+tests\unit\test_schema_compat.py ............                            [ 61%]
+tests\unit\test_session_store.py ....................................... [ 70%]
+............................................                             [ 80%]
+tests\unit\test_settings_loader.py ..........                            [ 82%]
+tests\unit\test_smoke.py .                                               [ 82%]
+tests\unit\test_synthetic_provider.py .................................. [ 90%]
+..                                                                       [ 90%]
+tests\unit\test_yfinance_internals.py .............                      [ 93%]
+tests\unit\test_yfinance_provider.py ............................        [100%]
 
-============================= 403 passed in 9.34s =============================
+===================== 444 passed, 1 deselected in 10.80s ======================
 
 
 === ruff check ===
@@ -93,6 +111,24 @@ tests/unit/test_settings_loader.py:39:    assert s.anthropic_api_key is None
 tests/unit/test_settings_loader.py:45:    assert s.anthropic_api_key is None
 tests/unit/test_settings_loader.py:59:    assert s.require_anthropic_api_key() == "sk-dotenv"
 tests/unit/test_settings_loader.py:77:        s.require_anthropic_api_key()
+tests/unit/test_yfinance_internals.py:1:"""Regressions that run the real yfinance code against a fake HTTP layer.
+tests/unit/test_yfinance_internals.py:3:`YfData.get` is replaced, so yfinance's own parsing and error handling run end to end while no
+tests/unit/test_yfinance_internals.py:11:import yfinance as yf
+tests/unit/test_yfinance_internals.py:12:from curl_cffi.requests.exceptions import HTTPError
+tests/unit/test_yfinance_internals.py:13:from yfinance.data import YfData
+tests/unit/test_yfinance_internals.py:14:from yfinance.exceptions import YFRateLimitError
+tests/unit/test_yfinance_internals.py:17:from copilot.market_data.yfinance_provider import YFinanceProvider
+tests/unit/test_yfinance_internals.py:80:    """Route every yfinance request to `routes`, a dict of URL fragment -> response or error."""
+tests/unit/test_yfinance_internals.py:108:def test_a_second_fetch_is_a_fresh_request_not_yfinances_memoized_response(yahoo):
+tests/unit/test_yfinance_internals.py:120:    # yfinance fills a missing adjclose series with the closes; that must not become data.
+tests/unit/test_yfinance_internals.py:149:def test_yfinance_state_is_restored_after_each_call(yahoo):
+tests/unit/test_yfinance_internals.py:150:    from yfinance import utils
+tests/unit/test_yfinance_internals.py:170:    # By default yfinance logs the failure and returns an empty info dict.
+tests/unit/test_yfinance_provider.py:1:"""Tests for YFinanceProvider using fake yfinance tickers and fully synthetic frames.
+tests/unit/test_yfinance_provider.py:3:No test here touches the network. The frames reproduce the shape of a yfinance daily response
+tests/unit/test_yfinance_provider.py:13:from yfinance import exceptions as yf_exceptions
+tests/unit/test_yfinance_provider.py:22:from copilot.market_data.yfinance_provider import YFINANCE_SOURCE, YFinanceProvider
+tests/unit/test_yfinance_provider.py:111:    assert call["end"] == "2024-03-09"  # yfinance's end is exclusive, so end + 1 day
 
 
 === possible API keys (expect no output) ===

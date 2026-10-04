@@ -111,6 +111,38 @@ class PriceSeries:
         )
 
 
+class MarketDataError(Exception):
+    """Base class for failures reported by a market-data provider."""
+
+
+class UnknownTicker(MarketDataError):
+    """The provider has no data for the ticker."""
+
+
+class RateLimited(MarketDataError):
+    """The provider refused the request because of rate limiting. Retrying later may work."""
+
+
+class ProviderUnavailable(MarketDataError):
+    """The provider failed, was unreachable, or returned a response that could not be used."""
+
+
+@dataclass(frozen=True)
+class SecurityInfo:
+    """Listing metadata for one security, exactly as the provider reported it.
+
+    A field the provider did not report is `None`. Nothing is assumed or defaulted, so a
+    missing currency, exchange, or quote type stays visible to whoever checks eligibility.
+    """
+
+    ticker: str
+    name: str | None
+    quote_type: str | None
+    currency: str | None
+    exchange: str | None
+    exchange_name: str | None
+
+
 @runtime_checkable
 class MarketDataProvider(Protocol):
     """A source of daily price history for one ticker.

@@ -714,14 +714,15 @@ Any material departure from this plan gets explained before it's made.
 - [ ] M2:
   - [x] 2.1
   - [x] 2.2
-  - [ ] 2.3 · 2.4 · 2.5
+  - [x] 2.3
+  - [ ] 2.4 · 2.5
 - [ ] M3: 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 3.8 · 3.9 · 3.10
 - [ ] M4: 4.1 · 4.2 · 4.3 · 4.4
 - [ ] M5: 5.1 · 5.2 · 5.3 · 5.4 · 5.5
 - [ ] M6: 6.1 · 6.2
 - [ ] M7: 7.1 · 7.2 · 7.3
 
-**Current task:** 2.2 review passed (M1 complete; 2.1 was done ahead of it as an approved sequencing exception) · **Next:** 2.3
+**Current task:** 2.3 review passed (M1 complete; 2.1 was done ahead of it as an approved sequencing exception) · **Next:** 2.4
 
 ### Deferred items (noted during Task 1.2 planning)
 
