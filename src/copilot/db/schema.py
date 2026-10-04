@@ -1,12 +1,15 @@
-"""SQLite schema for saved portfolios and holdings."""
+"""SQLite schema for saved portfolios and holdings, and the versioned market-data cache."""
 
 from datetime import UTC, datetime
 from decimal import Decimal
 
 from sqlalchemy import (
     Column,
+    Date,
     Engine,
+    Float,
     ForeignKey,
+    ForeignKeyConstraint,
     Integer,
     MetaData,
     String,
@@ -105,4 +108,54 @@ holdings = Table(
     UniqueConstraint("portfolio_id", "ticker", name="uq_holdings_portfolio_ticker"),
     # AUTOINCREMENT: ids are never reused, so a stale page cannot address a different holding.
     sqlite_autoincrement=True,
+)
+
+# One row per complete fetch. Rows are never updated or deleted, so a fetch_id always names
+# the same bars; superseded fetches stay available for reproducing an earlier data_version.
+price_series = Table(
+    "price_series",
+    metadata,
+    Column("fetch_id", String, primary_key=True),
+    Column("ticker", String, nullable=False),
+    Column("fetched_at", UtcIsoText, nullable=False),
+    Column("source", String, nullable=False),
+    Column("first_date", Date, nullable=False),
+    Column("last_date", Date, nullable=False),
+    # The range asked of the provider, which can be wider than the bars it returned.
+    Column("requested_start", Date, nullable=False),
+    Column("requested_end", Date, nullable=False),
+    UniqueConstraint("ticker", "fetch_id", name="uq_price_series_ticker_fetch"),
+)
+
+price_bars = Table(
+    "price_bars",
+    metadata,
+    Column("ticker", String, primary_key=True),
+    Column("fetch_id", String, primary_key=True),
+    Column("session_date", Date, primary_key=True),
+    Column("close", Float, nullable=False),
+    Column("adj_close", Float, nullable=False),
+    ForeignKeyConstraint(["ticker", "fetch_id"], ["price_series.ticker", "price_series.fetch_id"]),
+)
+
+# Exactly one current fetch per ticker: the ticker is the key, and switching versions is a
+# single-row change in the same transaction that stores the new fetch.
+current_price_fetch = Table(
+    "current_price_fetch",
+    metadata,
+    Column("ticker", String, primary_key=True),
+    Column("fetch_id", String, nullable=False),
+    ForeignKeyConstraint(["ticker", "fetch_id"], ["price_series.ticker", "price_series.fetch_id"]),
+)
+
+security_info = Table(
+    "security_info",
+    metadata,
+    Column("ticker", String, primary_key=True),
+    Column("name", String),
+    Column("quote_type", String),
+    Column("currency", String),
+    Column("exchange", String),
+    Column("exchange_name", String),
+    Column("fetched_at", UtcIsoText, nullable=False),
 )
