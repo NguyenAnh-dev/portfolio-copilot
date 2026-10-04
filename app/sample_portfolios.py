@@ -1,24 +1,13 @@
-"""Placeholder sample portfolios for Task 1.4. UI-independent: no Streamlit import.
+"""Sample portfolios for the holdings editor. UI-independent: no Streamlit import.
 
-Task 2.2 replaces these with the full demo universe and sample portfolios.
+Demo mode uses the synthetic demo universe's concentrated sample from the core package.
 """
-
-from dataclasses import dataclass
 
 from copilot.db.protocol import HoldingsStorage
 from copilot.domain import Holding
+from copilot.market_data.synthetic_provider import CONCENTRATED_SAMPLE, SamplePortfolio
 
-
-@dataclass(frozen=True)
-class SamplePortfolio:
-    label: str
-    positions: tuple[tuple[str, str], ...]  # (ticker, shares as text)
-
-
-DEMO_SAMPLE = SamplePortfolio(
-    label="Fictional sample holdings; demo prices arrive in Task 2.2.",
-    positions=(("EVCO.DEMO", "100"), ("IDX.DEMO", "50")),
-)
+DEMO_SAMPLE = CONCENTRATED_SAMPLE
 
 LOCAL_SAMPLE = SamplePortfolio(
     label="Example holdings with illustrative share counts; no prices are fetched.",
