@@ -1,15 +1,15 @@
-Review evidence generated 2026-10-05T09:51:49
+Review evidence generated 2026-10-05T10:32:39
 
 === git status (short) ===
+ M docs/PLAN.md
  M review_output.txt
-?? src/copilot/engine/
-?? tests/unit/test_returns.py
+?? src/copilot/engine/alignment.py
+?? tests/unit/test_alignment.py
 
 
 === untracked files ===
-src/copilot/engine/__init__.py
-src/copilot/engine/returns.py
-tests/unit/test_returns.py
+src/copilot/engine/alignment.py
+tests/unit/test_alignment.py
 
 
 === git diff --stat (unstaged) ===
@@ -20,8 +20,9 @@ At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
     + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
- review_output.txt | 427 +-----------------------------------------------------
- 1 file changed, 6 insertions(+), 421 deletions(-)
+ docs/PLAN.md      |   6 ++-
+ review_output.txt | 136 +++---------------------------------------------------
+ 2 files changed, 11 insertions(+), 131 deletions(-)
 
 
 === git diff --cached --stat (staged) ===
@@ -40,35 +41,37 @@ rootdir: D:\Projects\portfolio-copilot
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.15.1, platformdirs-4.12.3
-collected 599 items / 1 deselected / 598 selected
+collected 647 items / 1 deselected / 646 selected
 
-tests\unit\test_app_holdings.py ........................................ [  6%]
-.......                                                                  [  7%]
-tests\unit\test_calendar.py ..............                               [ 10%]
-tests\unit\test_config.py .........                                      [ 11%]
-tests\unit\test_domain.py .............................................. [ 19%]
-.........................................                                [ 26%]
-tests\unit\test_market_data_service.py ................................. [ 31%]
-..................                                                       [ 34%]
-tests\unit\test_price_cache.py ....................                      [ 38%]
-tests\unit\test_price_series.py ......................................   [ 44%]
-tests\unit\test_replace_holdings.py ................                     [ 47%]
-tests\unit\test_repository.py .......................................... [ 54%]
-.....................                                                    [ 57%]
-tests\unit\test_returns.py ............                                  [ 59%]
-tests\unit\test_schema_compat.py ............                            [ 61%]
-tests\unit\test_session_store.py ....................................... [ 68%]
-............................................                             [ 75%]
-tests\unit\test_settings_loader.py ..........                            [ 77%]
-tests\unit\test_smoke.py .                                               [ 77%]
-tests\unit\test_synthetic_provider.py .................................. [ 83%]
-..                                                                       [ 83%]
-tests\unit\test_validation.py .......................................... [ 90%]
+tests\unit\test_alignment.py ........................................... [  6%]
+.....                                                                    [  7%]
+tests\unit\test_app_holdings.py ........................................ [ 13%]
+.......                                                                  [ 14%]
+tests\unit\test_calendar.py ..............                               [ 16%]
+tests\unit\test_config.py .........                                      [ 18%]
+tests\unit\test_domain.py .............................................. [ 25%]
+.........................................                                [ 31%]
+tests\unit\test_market_data_service.py ................................. [ 36%]
+..................                                                       [ 39%]
+tests\unit\test_price_cache.py ....................                      [ 42%]
+tests\unit\test_price_series.py ......................................   [ 48%]
+tests\unit\test_replace_holdings.py ................                     [ 51%]
+tests\unit\test_repository.py .......................................... [ 57%]
+.....................                                                    [ 60%]
+tests\unit\test_returns.py ............                                  [ 62%]
+tests\unit\test_schema_compat.py ............                            [ 64%]
+tests\unit\test_session_store.py ....................................... [ 70%]
+............................................                             [ 77%]
+tests\unit\test_settings_loader.py ..........                            [ 78%]
+tests\unit\test_smoke.py .                                               [ 79%]
+tests\unit\test_synthetic_provider.py .................................. [ 84%]
+..                                                                       [ 84%]
+tests\unit\test_validation.py .......................................... [ 91%]
 ................                                                         [ 93%]
 tests\unit\test_yfinance_internals.py .............                      [ 95%]
 tests\unit\test_yfinance_provider.py ............................        [100%]
 
-===================== 598 passed, 1 deselected in 17.35s ======================
+===================== 646 passed, 1 deselected in 16.70s ======================
 
 
 === ruff check ===
@@ -125,7 +128,7 @@ tests/unit/test_yfinance_provider.py:111:    assert call["end"] == "2024-03-09" 
 
 
 === possible API keys (expect no output) ===
-docs/PLAN.md:615:- **Setup (Task 0.1):** `git init`, a GitHub repo, and a `.gitignore` covering `.env`, `.streamlit/secrets.toml`, `*.db`, the yfinance cache, any recorded real-data fixtures, and `.venv`. Commit `.env.example`. Before committing, `git grep -i "sk-ant"` should return nothing.
+docs/PLAN.md:619:- **Setup (Task 0.1):** `git init`, a GitHub repo, and a `.gitignore` covering `.env`, `.streamlit/secrets.toml`, `*.db`, the yfinance cache, any recorded real-data fixtures, and `.venv`. Commit `.env.example`. Before committing, `git grep -i "sk-ant"` should return nothing.
 scripts/review_checks.ps1:40:Section "possible API keys (expect no output)"          { git grep --untracked -n -i "sk-ant" }
 
 

@@ -270,7 +270,11 @@ The core reads only a `Settings` object: `anthropic_api_key`, `model_name`, `app
 
 - A ticker's price history is stored as one complete fetch (`fetch_id`). A refresh refetches the full needed range in one request and swaps the current `fetch_id` atomically. Rows from different fetches are never combined for the same ticker, because adjusted prices change retroactively after splits and dividends.
 - Local mode refreshes a series when its fetch is more than 12 hours old or doesn't cover the requested range.
-- Every result shows its valuation session and data version date. If the latest common session is more than 5 sessions old, the result carries a `STALE_DATA` warning.
+- Every result shows its valuation session and data version date. The valuation session's age is counted in XNYS sessions from the latest completed session, which has age 0. Weekends and holidays do not add to the age.
+  - Age 0: accepted, no warning.
+  - Ages 1–5: accepted with a `VALUATION_SESSION_FALLBACK` warning.
+  - Age 6 or more, or no common session: `DATA_UNAVAILABLE`.
+  - `STALE_CACHE` is separate. It concerns an expired cache served after a failed refresh, not the age of the valuation session.
 - User holdings and chat history live only in the repository (local) or per-session state (demo). They are never stored in `st.cache_data` or `st.cache_resource`, which are shared across users.
 
 ### Invalid tickers, missing data, and provider failures
@@ -717,13 +721,23 @@ Any material departure from this plan gets explained before it's made.
   - [x] 2.3
   - [x] 2.4
   - [x] 2.5
-- [ ] M3: 3.1 · 3.2 · 3.3 · 3.4 · 3.5 · 3.6 · 3.7 · 3.8 · 3.9 · 3.10
+- [ ] M3:
+  - [x] 3.1
+  - [x] 3.2
+  - [ ] 3.3
+  - [ ] 3.4
+  - [ ] 3.5
+  - [ ] 3.6
+  - [ ] 3.7
+  - [ ] 3.8
+  - [ ] 3.9
+  - [ ] 3.10
 - [ ] M4: 4.1 · 4.2 · 4.3 · 4.4
 - [ ] M5: 5.1 · 5.2 · 5.3 · 5.4 · 5.5
 - [ ] M6: 6.1 · 6.2
 - [ ] M7: 7.1 · 7.2 · 7.3
 
-**Current task:** 2.5 review passed (M2 complete) · **Next:** 3.1
+**Current task:** 3.2 review passed · **Next:** 3.3
 
 ### Deferred items (noted during Task 1.2 planning)
 
