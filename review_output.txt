@@ -1,35 +1,59 @@
-Review evidence generated 2026-10-05T10:32:39
+Review evidence generated 2026-10-06T12:44:22
 
 === git status (short) ===
- M docs/PLAN.md
+ M AGENTS.md
+ M pyproject.toml
  M review_output.txt
-?? src/copilot/engine/alignment.py
-?? tests/unit/test_alignment.py
+ M uv.lock
+?? src/copilot/engine/valuation.py
+?? tests/unit/test_valuation.py
 
 
 === untracked files ===
-src/copilot/engine/alignment.py
-tests/unit/test_alignment.py
+src/copilot/engine/valuation.py
+tests/unit/test_valuation.py
 
 
 === git diff --stat (unstaged) ===
-git : warning: in the working copy of 'review_output.txt', CRLF will be replaced by LF the next time Git touches it
+git : warning: in the working copy of 'AGENTS.md', CRLF will be replaced by LF the next time Git touches it
 At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
 + Section "git diff --stat (unstaged)"         { git diff --stat }
 +                                                ~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
- docs/PLAN.md      |   6 ++-
- review_output.txt | 136 +++---------------------------------------------------
- 2 files changed, 11 insertions(+), 131 deletions(-)
+warning: in the working copy of 'review_output.txt', CRLF will be replaced by LF the next time Git touches it
+ AGENTS.md         |  13 ++++-
+ pyproject.toml    |   4 ++
+ review_output.txt | 141 ++++--------------------------------------------------
+ uv.lock           |  87 +++++++++++++++++++++++++++++++++
+ 4 files changed, 111 insertions(+), 134 deletions(-)
 
 
 === git diff --cached --stat (staged) ===
 (no output)
 
 === pyproject.toml diff, unstaged (new dependencies?) ===
-(no output)
+diff --git a/pyproject.toml b/pyproject.toml
+index 56f31aa..5db4f30 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -15,6 +15,7 @@ dependencies = [
+ 
+ [dependency-groups]
+ dev = [
++    "hypothesis>=6.168.5",
+     "pytest",
+     "ruff",
+ ]
+@@ -40,3 +41,6 @@ src = ["src", "app", "tests"]
+ 
+ [tool.ruff.lint]
+ select = ["E", "F", "I", "UP", "B"]
++
++[tool.ruff.lint.isort]
++known-first-party = ["copilot"]
+
 
 === pyproject.toml diff, staged (new dependencies?) ===
 (no output)
@@ -40,38 +64,40 @@ platform win32 -- Python 3.12.14, pytest-9.1.1, pluggy-1.6.0
 rootdir: D:\Projects\portfolio-copilot
 configfile: pyproject.toml
 testpaths: tests
-plugins: anyio-4.15.1, platformdirs-4.12.3
-collected 647 items / 1 deselected / 646 selected
+plugins: anyio-4.15.1, hypothesis-6.168.5, platformdirs-4.12.3
+collected 692 items / 1 deselected / 691 selected
 
 tests\unit\test_alignment.py ........................................... [  6%]
-.....                                                                    [  7%]
-tests\unit\test_app_holdings.py ........................................ [ 13%]
-.......                                                                  [ 14%]
-tests\unit\test_calendar.py ..............                               [ 16%]
-tests\unit\test_config.py .........                                      [ 18%]
-tests\unit\test_domain.py .............................................. [ 25%]
-.........................................                                [ 31%]
-tests\unit\test_market_data_service.py ................................. [ 36%]
-..................                                                       [ 39%]
-tests\unit\test_price_cache.py ....................                      [ 42%]
-tests\unit\test_price_series.py ......................................   [ 48%]
-tests\unit\test_replace_holdings.py ................                     [ 51%]
-tests\unit\test_repository.py .......................................... [ 57%]
-.....................                                                    [ 60%]
-tests\unit\test_returns.py ............                                  [ 62%]
-tests\unit\test_schema_compat.py ............                            [ 64%]
-tests\unit\test_session_store.py ....................................... [ 70%]
-............................................                             [ 77%]
-tests\unit\test_settings_loader.py ..........                            [ 78%]
-tests\unit\test_smoke.py .                                               [ 79%]
-tests\unit\test_synthetic_provider.py .................................. [ 84%]
-..                                                                       [ 84%]
-tests\unit\test_validation.py .......................................... [ 91%]
-................                                                         [ 93%]
+.....                                                                    [  6%]
+tests\unit\test_app_holdings.py ........................................ [ 12%]
+.......                                                                  [ 13%]
+tests\unit\test_calendar.py ..............                               [ 15%]
+tests\unit\test_config.py .........                                      [ 17%]
+tests\unit\test_domain.py .............................................. [ 23%]
+.........................................                                [ 29%]
+tests\unit\test_market_data_service.py ................................. [ 34%]
+..................                                                       [ 37%]
+tests\unit\test_price_cache.py ....................                      [ 39%]
+tests\unit\test_price_series.py ......................................   [ 45%]
+tests\unit\test_replace_holdings.py ................                     [ 47%]
+tests\unit\test_repository.py .......................................... [ 53%]
+.....................                                                    [ 56%]
+tests\unit\test_returns.py ............                                  [ 58%]
+tests\unit\test_schema_compat.py ............                            [ 60%]
+tests\unit\test_session_store.py ....................................... [ 65%]
+............................................                             [ 72%]
+tests\unit\test_settings_loader.py ..........                            [ 73%]
+tests\unit\test_smoke.py .                                               [ 73%]
+tests\unit\test_synthetic_provider.py .................................. [ 78%]
+..                                                                       [ 79%]
+tests\unit\test_validation.py .......................................... [ 85%]
+................                                                         [ 87%]
+tests\unit\test_valuation.py ........................................... [ 93%]
+..                                                                       [ 94%]
 tests\unit\test_yfinance_internals.py .............                      [ 95%]
 tests\unit\test_yfinance_provider.py ............................        [100%]
 
-===================== 646 passed, 1 deselected in 16.70s ======================
+===================== 691 passed, 1 deselected in 24.29s ======================
 
 
 === ruff check ===

@@ -98,6 +98,17 @@ After implementing the requested task:
 - Claude Code is the implementer. Codex is the reviewer.
 - If the user asks you to review, follow docs/REVIEWER.md instead of
   the Task scope and Completion sections. As reviewer, never modify files.
+## Reviewer response requirements
+- End every review and re-review with an "Instructions for the implementer"
+  block that the user can copy and paste to Claude Code. Never omit it,
+  including for passing reviews or when verification is blocked.
+- State the task ID, required fixes or missing evidence, and verification
+  steps. Keep optional improvements separate from required fixes.
+- Tell the implementer to preserve approved tests, expected values, and
+  tolerances, and to follow any required test-approval step before changing
+  financial calculations. Do not authorize unrelated work or Git actions.
+- If no fixes are needed, say so in the block and tell the implementer to
+  wait for the user's confirmation before finalizing the task.
 ## Commands
 - Run tests: uv run pytest
 - Lint: uv run ruff check .
