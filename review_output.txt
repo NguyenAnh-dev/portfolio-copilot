@@ -1,59 +1,33 @@
-Review evidence generated 2026-10-06T12:44:22
+Review evidence generated 2026-10-08T21:44:16
 
 === git status (short) ===
- M AGENTS.md
- M pyproject.toml
  M review_output.txt
- M uv.lock
-?? src/copilot/engine/valuation.py
-?? tests/unit/test_valuation.py
+?? src/copilot/engine/performance.py
+?? tests/unit/test_performance.py
 
 
 === untracked files ===
-src/copilot/engine/valuation.py
-tests/unit/test_valuation.py
+src/copilot/engine/performance.py
+tests/unit/test_performance.py
 
 
 === git diff --stat (unstaged) ===
-git : warning: in the working copy of 'AGENTS.md', CRLF will be replaced by LF the next time Git touches it
+git : warning: in the working copy of 'review_output.txt', CRLF will be replaced by LF the next time Git touches it
 At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
 + Section "git diff --stat (unstaged)"         { git diff --stat }
 +                                                ~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
-warning: in the working copy of 'review_output.txt', CRLF will be replaced by LF the next time Git touches it
- AGENTS.md         |  13 ++++-
- pyproject.toml    |   4 ++
- review_output.txt | 141 ++++--------------------------------------------------
- uv.lock           |  87 +++++++++++++++++++++++++++++++++
- 4 files changed, 111 insertions(+), 134 deletions(-)
+ review_output.txt | 164 ++----------------------------------------------------
+ 1 file changed, 5 insertions(+), 159 deletions(-)
 
 
 === git diff --cached --stat (staged) ===
 (no output)
 
 === pyproject.toml diff, unstaged (new dependencies?) ===
-diff --git a/pyproject.toml b/pyproject.toml
-index 56f31aa..5db4f30 100644
---- a/pyproject.toml
-+++ b/pyproject.toml
-@@ -15,6 +15,7 @@ dependencies = [
- 
- [dependency-groups]
- dev = [
-+    "hypothesis>=6.168.5",
-     "pytest",
-     "ruff",
- ]
-@@ -40,3 +41,6 @@ src = ["src", "app", "tests"]
- 
- [tool.ruff.lint]
- select = ["E", "F", "I", "UP", "B"]
-+
-+[tool.ruff.lint.isort]
-+known-first-party = ["copilot"]
-
+(no output)
 
 === pyproject.toml diff, staged (new dependencies?) ===
 (no output)
@@ -65,39 +39,41 @@ rootdir: D:\Projects\portfolio-copilot
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.15.1, hypothesis-6.168.5, platformdirs-4.12.3
-collected 692 items / 1 deselected / 691 selected
+collected 742 items / 1 deselected / 741 selected
 
-tests\unit\test_alignment.py ........................................... [  6%]
+tests\unit\test_alignment.py ........................................... [  5%]
 .....                                                                    [  6%]
-tests\unit\test_app_holdings.py ........................................ [ 12%]
-.......                                                                  [ 13%]
-tests\unit\test_calendar.py ..............                               [ 15%]
-tests\unit\test_config.py .........                                      [ 17%]
-tests\unit\test_domain.py .............................................. [ 23%]
-.........................................                                [ 29%]
-tests\unit\test_market_data_service.py ................................. [ 34%]
-..................                                                       [ 37%]
-tests\unit\test_price_cache.py ....................                      [ 39%]
-tests\unit\test_price_series.py ......................................   [ 45%]
-tests\unit\test_replace_holdings.py ................                     [ 47%]
-tests\unit\test_repository.py .......................................... [ 53%]
-.....................                                                    [ 56%]
-tests\unit\test_returns.py ............                                  [ 58%]
-tests\unit\test_schema_compat.py ............                            [ 60%]
-tests\unit\test_session_store.py ....................................... [ 65%]
-............................................                             [ 72%]
-tests\unit\test_settings_loader.py ..........                            [ 73%]
-tests\unit\test_smoke.py .                                               [ 73%]
-tests\unit\test_synthetic_provider.py .................................. [ 78%]
-..                                                                       [ 79%]
-tests\unit\test_validation.py .......................................... [ 85%]
-................                                                         [ 87%]
-tests\unit\test_valuation.py ........................................... [ 93%]
+tests\unit\test_app_holdings.py ........................................ [ 11%]
+.......                                                                  [ 12%]
+tests\unit\test_calendar.py ..............                               [ 14%]
+tests\unit\test_config.py .........                                      [ 15%]
+tests\unit\test_domain.py .............................................. [ 22%]
+.........................................                                [ 27%]
+tests\unit\test_market_data_service.py ................................. [ 32%]
+..................                                                       [ 34%]
+tests\unit\test_performance.py ......................................... [ 40%]
+.........                                                                [ 41%]
+tests\unit\test_price_cache.py ....................                      [ 43%]
+tests\unit\test_price_series.py ......................................   [ 49%]
+tests\unit\test_replace_holdings.py ................                     [ 51%]
+tests\unit\test_repository.py .......................................... [ 56%]
+.....................                                                    [ 59%]
+tests\unit\test_returns.py ............                                  [ 61%]
+tests\unit\test_schema_compat.py ............                            [ 63%]
+tests\unit\test_session_store.py ....................................... [ 68%]
+............................................                             [ 74%]
+tests\unit\test_settings_loader.py ..........                            [ 75%]
+tests\unit\test_smoke.py .                                               [ 75%]
+tests\unit\test_synthetic_provider.py .................................. [ 80%]
+..                                                                       [ 80%]
+tests\unit\test_validation.py .......................................... [ 86%]
+................                                                         [ 88%]
+tests\unit\test_valuation.py ........................................... [ 94%]
 ..                                                                       [ 94%]
-tests\unit\test_yfinance_internals.py .............                      [ 95%]
+tests\unit\test_yfinance_internals.py .............                      [ 96%]
 tests\unit\test_yfinance_provider.py ............................        [100%]
 
-===================== 691 passed, 1 deselected in 24.29s ======================
+===================== 741 passed, 1 deselected in 25.14s ======================
 
 
 === ruff check ===
@@ -115,6 +91,7 @@ src/copilot/validation.py:1:"""Ticker eligibility checks for adding a holding. U
 
 === skip/xfail in tests/ (each hit must be intentional) ===
 tests/unit/test_market_data_service.py:598:def test_fallback_skips_a_cached_provisional_bar(service, provider, cache, clock):
+tests/unit/test_performance.py:289:    # The frame skips Mon 2024-01-08 entirely, as `align().returns` does when a ticker has a gap.
 tests/unit/test_repository.py:219:    holding = holding.model_copy(update={"ticker": ticker})  # model_copy skips validation
 tests/unit/test_repository.py:230:    holding = holding.model_copy(update={"shares": shares})  # model_copy skips validation
 
