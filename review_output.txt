@@ -1,14 +1,15 @@
-Review evidence generated 2026-10-08T21:44:16
+Review evidence generated 2026-10-11T11:57:19
 
 === git status (short) ===
+ M docs/REVIEWER.md
  M review_output.txt
-?? src/copilot/engine/performance.py
-?? tests/unit/test_performance.py
+?? src/copilot/engine/risk.py
+?? tests/unit/test_risk.py
 
 
 === untracked files ===
-src/copilot/engine/performance.py
-tests/unit/test_performance.py
+src/copilot/engine/risk.py
+tests/unit/test_risk.py
 
 
 === git diff --stat (unstaged) ===
@@ -19,8 +20,9 @@ At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
     + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
- review_output.txt | 164 ++----------------------------------------------------
- 1 file changed, 5 insertions(+), 159 deletions(-)
+ docs/REVIEWER.md  |   1 -
+ review_output.txt | 142 +++---------------------------------------------------
+ 2 files changed, 6 insertions(+), 137 deletions(-)
 
 
 === git diff --cached --stat (staged) ===
@@ -39,41 +41,42 @@ rootdir: D:\Projects\portfolio-copilot
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.15.1, hypothesis-6.168.5, platformdirs-4.12.3
-collected 742 items / 1 deselected / 741 selected
+collected 787 items / 1 deselected / 786 selected
 
 tests\unit\test_alignment.py ........................................... [  5%]
 .....                                                                    [  6%]
 tests\unit\test_app_holdings.py ........................................ [ 11%]
 .......                                                                  [ 12%]
-tests\unit\test_calendar.py ..............                               [ 14%]
+tests\unit\test_calendar.py ..............                               [ 13%]
 tests\unit\test_config.py .........                                      [ 15%]
-tests\unit\test_domain.py .............................................. [ 22%]
-.........................................                                [ 27%]
-tests\unit\test_market_data_service.py ................................. [ 32%]
-..................                                                       [ 34%]
-tests\unit\test_performance.py ......................................... [ 40%]
-.........                                                                [ 41%]
-tests\unit\test_price_cache.py ....................                      [ 43%]
-tests\unit\test_price_series.py ......................................   [ 49%]
-tests\unit\test_replace_holdings.py ................                     [ 51%]
-tests\unit\test_repository.py .......................................... [ 56%]
-.....................                                                    [ 59%]
-tests\unit\test_returns.py ............                                  [ 61%]
-tests\unit\test_schema_compat.py ............                            [ 63%]
-tests\unit\test_session_store.py ....................................... [ 68%]
-............................................                             [ 74%]
-tests\unit\test_settings_loader.py ..........                            [ 75%]
-tests\unit\test_smoke.py .                                               [ 75%]
-tests\unit\test_synthetic_provider.py .................................. [ 80%]
-..                                                                       [ 80%]
-tests\unit\test_validation.py .......................................... [ 86%]
-................                                                         [ 88%]
+tests\unit\test_domain.py .............................................. [ 20%]
+.........................................                                [ 26%]
+tests\unit\test_market_data_service.py ................................. [ 30%]
+..................                                                       [ 32%]
+tests\unit\test_performance.py ......................................... [ 37%]
+.........                                                                [ 38%]
+tests\unit\test_price_cache.py ....................                      [ 41%]
+tests\unit\test_price_series.py ......................................   [ 46%]
+tests\unit\test_replace_holdings.py ................                     [ 48%]
+tests\unit\test_repository.py .......................................... [ 53%]
+.....................                                                    [ 56%]
+tests\unit\test_returns.py ............                                  [ 57%]
+tests\unit\test_risk.py .............................................    [ 63%]
+tests\unit\test_schema_compat.py ............                            [ 65%]
+tests\unit\test_session_store.py ....................................... [ 70%]
+............................................                             [ 75%]
+tests\unit\test_settings_loader.py ..........                            [ 76%]
+tests\unit\test_smoke.py .                                               [ 77%]
+tests\unit\test_synthetic_provider.py .................................. [ 81%]
+..                                                                       [ 81%]
+tests\unit\test_validation.py .......................................... [ 87%]
+................                                                         [ 89%]
 tests\unit\test_valuation.py ........................................... [ 94%]
 ..                                                                       [ 94%]
 tests\unit\test_yfinance_internals.py .............                      [ 96%]
 tests\unit\test_yfinance_provider.py ............................        [100%]
 
-===================== 741 passed, 1 deselected in 25.14s ======================
+===================== 786 passed, 1 deselected in 26.23s ======================
 
 
 === ruff check ===
@@ -94,6 +97,8 @@ tests/unit/test_market_data_service.py:598:def test_fallback_skips_a_cached_prov
 tests/unit/test_performance.py:289:    # The frame skips Mon 2024-01-08 entirely, as `align().returns` does when a ticker has a gap.
 tests/unit/test_repository.py:219:    holding = holding.model_copy(update={"ticker": ticker})  # model_copy skips validation
 tests/unit/test_repository.py:230:    holding = holding.model_copy(update={"shares": shares})  # model_copy skips validation
+tests/unit/test_risk.py:10:  one row per common return date. Rows need not be consecutive sessions; the risk window may skip
+tests/unit/test_risk.py:587:    # (rule 3: the risk window may skip dropped days) and nothing filled.
 
 
 === network libraries in tests/ (must be opt-in/live only) ===

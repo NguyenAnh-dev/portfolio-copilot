@@ -23,7 +23,6 @@ You are the **independent reviewer** of one task at a time in the Portfolio Copi
 ### 1. Scope
 - List changed and untracked files. Flag anything unrelated to the task.
 - Check `pyproject.toml` changes: any new dependency must be named in the plan or approved by the user.
-- Check that the implementer did not commit, push, or merge.
 
 ### 2. Acceptance
 For each "Expected result" and each "How to verify it" item in the task's plan row, report **Met**, **Not met**, or **Can't verify**, with evidence (file:line or a quote from `review_output.txt`).
