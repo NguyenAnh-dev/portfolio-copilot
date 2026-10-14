@@ -728,7 +728,7 @@ Any material departure from this plan gets explained before it's made.
   - [x] 3.4
   - [x] 3.5
   - [x] 3.6
-  - [ ] 3.7
+  - [x] 3.7
   - [ ] 3.8
   - [ ] 3.9
   - [ ] 3.10
@@ -737,7 +737,7 @@ Any material departure from this plan gets explained before it's made.
 - [ ] M6: 6.1 · 6.2
 - [ ] M7: 7.1 · 7.2 · 7.3
 
-**Current task:** 3.6 review passed · **Next:** 3.7
+**Current task:** 3.7 review passed · **Next:** 3.8
 
 ### Deferred items (noted during Task 1.2 planning)
 
