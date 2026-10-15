@@ -37,7 +37,10 @@ Identical dates. `align()` and `performance_window()` run ONCE over the union of
 tickers (held first, in holding order, then buy tickers in trade order), and both scenarios are
 computed from those two results with the approved `risk()`, `performance()` and
 `concentration()`. A ticker with a shorter or gappier history therefore shortens both sides, even
-when it is sold out or only bought. Series for other tickers are ignored. The warnings of the two
+when it is sold out or only bought. The keyword-only `benchmark` (default None) joins those same two
+calls after the buy tickers, unless it is already listed, so a benchmark gap or late start shortens
+both sides too; it is never a position and needs no price on the session. A benchmark with no
+series raises `DataUnavailable`. Series for other tickers are ignored. The warnings of the two
 window functions are returned unchanged, alignment first; each scenario's `risk()` warnings stay on
 its `Risk`.
 
@@ -322,12 +325,15 @@ def simulate(
     start: date,
     end: date,
     session: date,
+    *,
+    benchmark: str | None = None,
 ) -> Reallocation:
     """Before and after metrics of a hypothetical reallocation, on identical windows.
 
     See the module docstring for the trade arithmetic, the windows and the ordering. Raises
     `ValueError` for no trades, no or duplicate holdings, or duplicate series tickers;
-    `DataUnavailable` for a held or bought ticker with no price on `session`; `NotHeld` and
+    `DataUnavailable` for a held or bought ticker with no price on `session`, or a benchmark with
+    no series; `NotHeld` and
     `InvalidAmount` for trades that cannot be applied or whose accounting is not representable;
     `InsufficientHistory` from `align()`. Other errors of `valuation()`, `risk()` and
     `performance()` propagate unchanged.
@@ -353,6 +359,13 @@ def simulate(
             involved.append(trade.buy_ticker)
     frames = {s.ticker: s.to_frame() for s in series}
     prices = _prices(frames, involved, session)
+    window_tickers = list(involved)
+    if benchmark is not None and benchmark not in window_tickers:
+        if benchmark not in frames:
+            raise DataUnavailable(
+                f"No price series for the benchmark {benchmark}; a series is never substituted."
+            )
+        window_tickers.append(benchmark)
 
     # The before scenario is exactly what valuation() gives for the saved holdings.
     before_value = valuation(holdings, series, session)
@@ -381,8 +394,9 @@ def simulate(
         for t in after_order
     )
 
-    # One alignment and one performance window over every ticker in both portfolios.
-    window_series = [s for t in involved for s in series if s.ticker == t]
+    # One alignment and one performance window over every ticker in both portfolios (and the
+    # benchmark, when one is given).
+    window_series = [s for t in window_tickers for s in series if s.ticker == t]
     alignment = align(window_series, start, end)
     perf = performance_window(window_series, start, end)
 
