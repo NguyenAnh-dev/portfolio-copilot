@@ -1,9 +1,11 @@
 import streamlit as st
 
 from components.holdings_editor import render_holdings_editor
+from components.overview import render_overview
 from copilot.db.repository import HoldingsRepository
 from copilot.db.schema import MIGRATION_REQUIRED_MESSAGE, DatabaseMigrationRequiredError
 from copilot.db.session_store import SessionHoldingsStore
+from overview_data import build_market_service
 from settings_loader import load_settings
 from storage import DEFAULT_DB_PATH, sqlite_engine
 from validator_wiring import build_ticker_validator
@@ -35,4 +37,19 @@ except DatabaseMigrationRequiredError:
     st.error(MIGRATION_REQUIRED_MESSAGE)
     st.stop()
 validator = build_ticker_validator(settings.app_mode, _local_engine)
-render_holdings_editor(storage, settings.app_mode, validator)
+
+
+def _market_service(app_mode: str):
+    """Prices only, never holdings. Demo mode keeps its in-memory cache in the session."""
+    if app_mode == "demo":
+        if "market_service" not in st.session_state:
+            st.session_state["market_service"] = build_market_service(app_mode, _local_engine)
+        return st.session_state["market_service"]
+    return build_market_service(app_mode, _local_engine)
+
+
+overview_tab, holdings_tab = st.tabs(["Overview", "Holdings"])
+with holdings_tab:
+    render_holdings_editor(storage, settings.app_mode, validator)
+with overview_tab:
+    render_overview(storage, settings.app_mode, _market_service(settings.app_mode))
