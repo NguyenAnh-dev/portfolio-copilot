@@ -4,6 +4,7 @@ from components.coverage import render_coverage
 from components.holdings_editor import render_holdings_editor
 from components.overview import render_overview
 from components.risk import render_risk
+from components.whatif import render_whatif
 from copilot.db.repository import HoldingsRepository
 from copilot.db.schema import MIGRATION_REQUIRED_MESSAGE, DatabaseMigrationRequiredError
 from copilot.db.session_store import SessionHoldingsStore
@@ -50,8 +51,8 @@ def _market_service(app_mode: str):
     return build_market_service(app_mode, _local_engine)
 
 
-overview_tab, risk_tab, coverage_tab, holdings_tab = st.tabs(
-    ["Overview", "Risk", "Coverage", "Holdings"]
+overview_tab, risk_tab, coverage_tab, holdings_tab, whatif_tab = st.tabs(
+    ["Overview", "Risk", "Coverage", "Holdings", "What-if"]
 )
 with holdings_tab:
     render_holdings_editor(storage, settings.app_mode, validator)
@@ -61,3 +62,5 @@ with risk_tab:
     render_risk(storage, settings.app_mode, _market_service(settings.app_mode))
 with coverage_tab:
     render_coverage(storage, settings.app_mode, _market_service(settings.app_mode))
+with whatif_tab:
+    render_whatif(storage, settings.app_mode, _market_service(settings.app_mode), validator)
