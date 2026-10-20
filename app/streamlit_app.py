@@ -1,5 +1,6 @@
 import streamlit as st
 
+from components.coverage import render_coverage
 from components.holdings_editor import render_holdings_editor
 from components.overview import render_overview
 from components.risk import render_risk
@@ -49,10 +50,14 @@ def _market_service(app_mode: str):
     return build_market_service(app_mode, _local_engine)
 
 
-overview_tab, risk_tab, holdings_tab = st.tabs(["Overview", "Risk", "Holdings"])
+overview_tab, risk_tab, coverage_tab, holdings_tab = st.tabs(
+    ["Overview", "Risk", "Coverage", "Holdings"]
+)
 with holdings_tab:
     render_holdings_editor(storage, settings.app_mode, validator)
 with overview_tab:
     render_overview(storage, settings.app_mode, _market_service(settings.app_mode))
 with risk_tab:
     render_risk(storage, settings.app_mode, _market_service(settings.app_mode))
+with coverage_tab:
+    render_coverage(storage, settings.app_mode, _market_service(settings.app_mode))

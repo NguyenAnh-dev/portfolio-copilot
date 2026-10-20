@@ -1,39 +1,30 @@
-Review evidence generated 2026-10-20T16:04:58
+Review evidence generated 2026-10-20T16:48:27
 
 === git status (short) ===
  M app/streamlit_app.py
- M docs/PLAN.md
- M docs/notes.md
  M review_output.txt
- M tests/unit/test_overview_data.py
-?? app/components/risk.py
-?? app/risk_data.py
-?? tests/unit/test_risk_charts.py
-?? tests/unit/test_risk_data.py
+?? app/components/coverage.py
+?? app/coverage_data.py
+?? tests/unit/test_coverage_data.py
 
 
 === untracked files ===
-app/components/risk.py
-app/risk_data.py
-tests/unit/test_risk_charts.py
-tests/unit/test_risk_data.py
+app/components/coverage.py
+app/coverage_data.py
+tests/unit/test_coverage_data.py
 
 
 === git diff --stat (unstaged) ===
-git : warning: in the working copy of 'docs/notes.md', CRLF will be replaced by LF the next time Git touches it
+git : warning: in the working copy of 'review_output.txt', CRLF will be replaced by LF the next time Git touches it
 At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
 + Section "git diff --stat (unstaged)"         { git diff --stat }
 +                                                ~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
-warning: in the working copy of 'review_output.txt', CRLF will be replaced by LF the next time Git touches it
- app/streamlit_app.py             |   5 +-
- docs/PLAN.md                     |   8 +-
- docs/notes.md                    |   4 +
- review_output.txt                | 186 +++------------------------------------
- tests/unit/test_overview_data.py |   4 +-
- 5 files changed, 28 insertions(+), 179 deletions(-)
+ app/streamlit_app.py |   7 +-
+ review_output.txt    | 204 ++-------------------------------------------------
+ 2 files changed, 13 insertions(+), 198 deletions(-)
 
 
 === git diff --cached --stat (staged) ===
@@ -52,39 +43,40 @@ rootdir: D:\Projects\portfolio-copilot
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.15.1, hypothesis-6.168.5, platformdirs-4.12.3
-collected 1154 items / 1 deselected / 1153 selected
+collected 1166 items / 1 deselected / 1165 selected
 
 tests\unit\test_alignment.py ........................................... [  3%]
 .....                                                                    [  4%]
 tests\unit\test_app_holdings.py ........................................ [  7%]
 .......                                                                  [  8%]
 tests\unit\test_benchmark.py .........................................   [ 11%]
-tests\unit\test_calendar.py ..............                               [ 13%]
-tests\unit\test_concentration.py ...................................     [ 16%]
+tests\unit\test_calendar.py ..............                               [ 12%]
+tests\unit\test_concentration.py ...................................     [ 15%]
 tests\unit\test_config.py .........                                      [ 16%]
 tests\unit\test_context.py ............................................. [ 20%]
 ........................................................................ [ 26%]
 ...................                                                      [ 28%]
-tests\unit\test_context_data_version.py .......                          [ 29%]
+tests\unit\test_context_data_version.py .......                          [ 28%]
+tests\unit\test_coverage_data.py ............                            [ 29%]
 tests\unit\test_domain.py .............................................. [ 33%]
-.........................................                                [ 36%]
+.........................................                                [ 37%]
 tests\unit\test_golden_crosscheck.py ................                    [ 38%]
 tests\unit\test_market_data_service.py ................................. [ 41%]
-..................                                                       [ 42%]
-tests\unit\test_overview_data.py ...............                         [ 43%]
+..................                                                       [ 43%]
+tests\unit\test_overview_data.py ...............                         [ 44%]
 tests\unit\test_performance.py ......................................... [ 47%]
 .........                                                                [ 48%]
-tests\unit\test_price_cache.py ....................                      [ 49%]
+tests\unit\test_price_cache.py ....................                      [ 50%]
 tests\unit\test_price_series.py ......................................   [ 53%]
-tests\unit\test_reallocation.py ........................................ [ 56%]
+tests\unit\test_reallocation.py ........................................ [ 57%]
 ..............................                                           [ 59%]
 tests\unit\test_reallocation_benchmark.py .............                  [ 60%]
-tests\unit\test_replace_holdings.py ................                     [ 61%]
+tests\unit\test_replace_holdings.py ................                     [ 62%]
 tests\unit\test_repository.py .......................................... [ 65%]
 .....................                                                    [ 67%]
 tests\unit\test_returns.py ............                                  [ 68%]
 tests\unit\test_risk.py .............................................    [ 72%]
-tests\unit\test_risk_charts.py ......                                    [ 72%]
+tests\unit\test_risk_charts.py ......                                    [ 73%]
 tests\unit\test_risk_data.py ............................                [ 75%]
 tests\unit\test_schema_compat.py ............                            [ 76%]
 tests\unit\test_session_store.py ....................................... [ 79%]
@@ -100,7 +92,7 @@ tests\unit\test_valuation.py ........................................... [ 96%]
 tests\unit\test_yfinance_internals.py .............                      [ 97%]
 tests\unit\test_yfinance_provider.py ............................        [100%]
 
-===================== 1153 passed, 1 deselected in 58.51s =====================
+================ 1165 passed, 1 deselected in 76.45s (0:01:16) ================
 
 
 === ruff check ===
@@ -119,6 +111,14 @@ src/copilot/validation.py:1:"""Ticker eligibility checks for adding a holding. U
 === skip/xfail in tests/ (each hit must be intentional) ===
 tests/unit/test_benchmark.py:661:    # S[1] = 01-03, S[2] = 01-04. pandas' cov() would silently skip the NaN row and use three
 tests/unit/test_context.py:77:       silently skipped by the window step).
+tests/unit/test_coverage_data.py:50:    """Synthetic closes that change every session. `skip[ticker]` lists sessions with no bar;
+tests/unit/test_coverage_data.py:53:    def __init__(self, skip=None, first=None):
+tests/unit/test_coverage_data.py:54:        self.skip = skip or {}
+tests/unit/test_coverage_data.py:65:        frame = frame.drop([pd.Timestamp(d) for d in self.skip.get(ticker, [])], errors="ignore")
+tests/unit/test_coverage_data.py:119:    view = load_risk(_holdings(), "demo", _service(GapProvider(skip={"AAA.DEMO": [gap]})), 3, NOW)
+tests/unit/test_coverage_data.py:161:    view = load_risk(_holdings(), "demo", _service(GapProvider(skip={"AAA.DEMO": gaps})), 1, NOW)
+tests/unit/test_coverage_data.py:173:    view = load_risk(_holdings(), "demo", _service(GapProvider(skip={"AAA.DEMO": [gap]})), 3, NOW)
+tests/unit/test_coverage_data.py:257:    provider = GapProvider(skip={"AAA.DEMO": [gap]})
 tests/unit/test_market_data_service.py:598:def test_fallback_skips_a_cached_provisional_bar(service, provider, cache, clock):
 tests/unit/test_performance.py:289:    # The frame skips Mon 2024-01-08 entirely, as `align().returns` does when a ticker has a gap.
 tests/unit/test_repository.py:219:    holding = holding.model_copy(update={"ticker": ticker})  # model_copy skips validation
@@ -143,8 +143,8 @@ tests/unit/test_market_data_service.py:21:from copilot.market_data.yfinance_prov
 tests/unit/test_market_data_service.py:240:def test_invalid_requests(service):
 tests/unit/test_market_data_service.py:475:    """Synthetic yfinance responses whose Jan 31 bar moves until the session closes."""
 tests/unit/test_overview_data.py:122:    assert "Yahoo Finance via yfinance" in source_label("local")
-tests/unit/test_risk_charts.py:276:            "Data version 2026-10-20 -+ Data: Yahoo Finance via yfinance (unofficial, personal use)"
-tests/unit/test_risk_data.py:372:        "Data version 2026-10-20 -+ Data: Yahoo Finance via yfinance (unofficial, personal use)"
+tests/unit/test_risk_charts.py:276:            "Data version 2026-10-20 · Data: Yahoo Finance via yfinance (unofficial, personal use)"
+tests/unit/test_risk_data.py:372:        "Data version 2026-10-20 · Data: Yahoo Finance via yfinance (unofficial, personal use)"
 tests/unit/test_settings_loader.py:18:    assert s.require_anthropic_api_key() == "sk-dotenv"
 tests/unit/test_settings_loader.py:39:    assert s.anthropic_api_key is None
 tests/unit/test_settings_loader.py:45:    assert s.anthropic_api_key is None
@@ -179,29 +179,7 @@ scripts/review_checks.ps1:40:Section "possible API keys (expect no output)"     
 (no output)
 
 === git diff of tests/, unstaged (edits to existing tests) ===
-diff --git a/tests/unit/test_overview_data.py b/tests/unit/test_overview_data.py
-index 13103b0..fcda2ae 100644
---- a/tests/unit/test_overview_data.py
-+++ b/tests/unit/test_overview_data.py
-@@ -166,7 +166,7 @@ def test_overview_tab_shows_total_session_source_and_table(monkeypatch):
-     replace_with_sample(store, "demo")
-     app = _demo_app(monkeypatch, store)
-     assert not app.exception and not app.error
--    [metric] = app.metric
-+    [metric] = app.tabs[0].metric
-     assert metric.label == "Total value (USD)"
-     captions = " ".join(c.value for c in app.caption)
-     assert "Valuation session" in captions and "Synthetic demo data" in captions
-@@ -192,7 +192,7 @@ def test_overview_tab_charts_the_same_ticker_value_pairs_as_the_table(monkeypatc
-     store = SessionHoldingsStore()
-     replace_with_sample(store, "demo")
-     app = _demo_app(monkeypatch, store)
--    [chart] = app.get("plotly_chart")
-+    [chart] = app.tabs[0].get("plotly_chart")
-     [trace] = json.loads(chart.proto.spec)["data"]
-     [table] = [d.value for d in app.dataframe if "Weight" in d.value.columns]
-     shown = {
-
+(no output)
 
 === git diff of tests/, staged (edits to existing tests) ===
 (no output)
