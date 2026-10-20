@@ -166,7 +166,7 @@ def test_overview_tab_shows_total_session_source_and_table(monkeypatch):
     replace_with_sample(store, "demo")
     app = _demo_app(monkeypatch, store)
     assert not app.exception and not app.error
-    [metric] = app.metric
+    [metric] = app.tabs[0].metric
     assert metric.label == "Total value (USD)"
     captions = " ".join(c.value for c in app.caption)
     assert "Valuation session" in captions and "Synthetic demo data" in captions
@@ -192,7 +192,7 @@ def test_overview_tab_charts_the_same_ticker_value_pairs_as_the_table(monkeypatc
     store = SessionHoldingsStore()
     replace_with_sample(store, "demo")
     app = _demo_app(monkeypatch, store)
-    [chart] = app.get("plotly_chart")
+    [chart] = app.tabs[0].get("plotly_chart")
     [trace] = json.loads(chart.proto.spec)["data"]
     [table] = [d.value for d in app.dataframe if "Weight" in d.value.columns]
     shown = {

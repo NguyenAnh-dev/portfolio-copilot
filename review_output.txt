@@ -1,55 +1,46 @@
-Review evidence generated 2026-10-20T14:35:32
+Review evidence generated 2026-10-20T16:04:58
 
 === git status (short) ===
  M app/streamlit_app.py
- M pyproject.toml
+ M docs/PLAN.md
+ M docs/notes.md
  M review_output.txt
- M uv.lock
-?? app/components/overview.py
-?? app/overview_data.py
-?? tests/conftest.py
-?? tests/unit/test_overview_data.py
+ M tests/unit/test_overview_data.py
+?? app/components/risk.py
+?? app/risk_data.py
+?? tests/unit/test_risk_charts.py
+?? tests/unit/test_risk_data.py
 
 
 === untracked files ===
-app/components/overview.py
-app/overview_data.py
-tests/conftest.py
-tests/unit/test_overview_data.py
+app/components/risk.py
+app/risk_data.py
+tests/unit/test_risk_charts.py
+tests/unit/test_risk_data.py
 
 
 === git diff --stat (unstaged) ===
-git : warning: in the working copy of 'review_output.txt', CRLF will be replaced by LF the next time Git touches it
+git : warning: in the working copy of 'docs/notes.md', CRLF will be replaced by LF the next time Git touches it
 At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
 + Section "git diff --stat (unstaged)"         { git diff --stat }
 +                                                ~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
- app/streamlit_app.py |  19 +++++-
- pyproject.toml       |   1 +
- review_output.txt    | 165 ++++-----------------------------------------------
- uv.lock              |  15 +++++
- 4 files changed, 46 insertions(+), 154 deletions(-)
+warning: in the working copy of 'review_output.txt', CRLF will be replaced by LF the next time Git touches it
+ app/streamlit_app.py             |   5 +-
+ docs/PLAN.md                     |   8 +-
+ docs/notes.md                    |   4 +
+ review_output.txt                | 186 +++------------------------------------
+ tests/unit/test_overview_data.py |   4 +-
+ 5 files changed, 28 insertions(+), 179 deletions(-)
 
 
 === git diff --cached --stat (staged) ===
 (no output)
 
 === pyproject.toml diff, unstaged (new dependencies?) ===
-diff --git a/pyproject.toml b/pyproject.toml
-index 5db4f30..2566eee 100644
---- a/pyproject.toml
-+++ b/pyproject.toml
-@@ -7,6 +7,7 @@ requires-python = ">=3.12"
- dependencies = [
-     "exchange-calendars>=4.13.2",
-     "pandas>=3.0.6",
-+    "plotly>=7.1.0",
-     "pydantic-settings>=2.15.0",
-     "sqlalchemy>=2.1.2",
-     "streamlit",
-
+(no output)
 
 === pyproject.toml diff, staged (new dependencies?) ===
 (no output)
@@ -61,53 +52,55 @@ rootdir: D:\Projects\portfolio-copilot
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.15.1, hypothesis-6.168.5, platformdirs-4.12.3
-collected 1120 items / 1 deselected / 1119 selected
+collected 1154 items / 1 deselected / 1153 selected
 
 tests\unit\test_alignment.py ........................................... [  3%]
 .....                                                                    [  4%]
 tests\unit\test_app_holdings.py ........................................ [  7%]
 .......                                                                  [  8%]
-tests\unit\test_benchmark.py .........................................   [ 12%]
+tests\unit\test_benchmark.py .........................................   [ 11%]
 tests\unit\test_calendar.py ..............                               [ 13%]
 tests\unit\test_concentration.py ...................................     [ 16%]
-tests\unit\test_config.py .........                                      [ 17%]
-tests\unit\test_context.py ............................................. [ 21%]
-........................................................................ [ 27%]
-...................                                                      [ 29%]
-tests\unit\test_context_data_version.py .......                          [ 30%]
-tests\unit\test_domain.py .............................................. [ 34%]
-.........................................                                [ 37%]
-tests\unit\test_golden_crosscheck.py ................                    [ 39%]
-tests\unit\test_market_data_service.py ................................. [ 42%]
-..................                                                       [ 43%]
-tests\unit\test_overview_data.py ...............                         [ 45%]
-tests\unit\test_performance.py ......................................... [ 48%]
-.........                                                                [ 49%]
-tests\unit\test_price_cache.py ....................                      [ 51%]
-tests\unit\test_price_series.py ......................................   [ 54%]
-tests\unit\test_reallocation.py ........................................ [ 58%]
-..............................                                           [ 61%]
-tests\unit\test_reallocation_benchmark.py .............                  [ 62%]
-tests\unit\test_replace_holdings.py ................                     [ 63%]
-tests\unit\test_repository.py .......................................... [ 67%]
-.....................                                                    [ 69%]
-tests\unit\test_returns.py ............                                  [ 70%]
-tests\unit\test_risk.py .............................................    [ 74%]
-tests\unit\test_schema_compat.py ............                            [ 75%]
-tests\unit\test_session_store.py ....................................... [ 78%]
-............................................                             [ 82%]
-tests\unit\test_settings_loader.py ..........                            [ 83%]
-tests\unit\test_smoke.py .                                               [ 83%]
-tests\unit\test_synthetic_provider.py .................................. [ 86%]
+tests\unit\test_config.py .........                                      [ 16%]
+tests\unit\test_context.py ............................................. [ 20%]
+........................................................................ [ 26%]
+...................                                                      [ 28%]
+tests\unit\test_context_data_version.py .......                          [ 29%]
+tests\unit\test_domain.py .............................................. [ 33%]
+.........................................                                [ 36%]
+tests\unit\test_golden_crosscheck.py ................                    [ 38%]
+tests\unit\test_market_data_service.py ................................. [ 41%]
+..................                                                       [ 42%]
+tests\unit\test_overview_data.py ...............                         [ 43%]
+tests\unit\test_performance.py ......................................... [ 47%]
+.........                                                                [ 48%]
+tests\unit\test_price_cache.py ....................                      [ 49%]
+tests\unit\test_price_series.py ......................................   [ 53%]
+tests\unit\test_reallocation.py ........................................ [ 56%]
+..............................                                           [ 59%]
+tests\unit\test_reallocation_benchmark.py .............                  [ 60%]
+tests\unit\test_replace_holdings.py ................                     [ 61%]
+tests\unit\test_repository.py .......................................... [ 65%]
+.....................                                                    [ 67%]
+tests\unit\test_returns.py ............                                  [ 68%]
+tests\unit\test_risk.py .............................................    [ 72%]
+tests\unit\test_risk_charts.py ......                                    [ 72%]
+tests\unit\test_risk_data.py ............................                [ 75%]
+tests\unit\test_schema_compat.py ............                            [ 76%]
+tests\unit\test_session_store.py ....................................... [ 79%]
+............................................                             [ 83%]
+tests\unit\test_settings_loader.py ..........                            [ 84%]
+tests\unit\test_smoke.py .                                               [ 84%]
+tests\unit\test_synthetic_provider.py .................................. [ 87%]
 ..                                                                       [ 87%]
-tests\unit\test_validation.py .......................................... [ 90%]
+tests\unit\test_validation.py .......................................... [ 91%]
 ................                                                         [ 92%]
 tests\unit\test_valuation.py ........................................... [ 96%]
 ..                                                                       [ 96%]
 tests\unit\test_yfinance_internals.py .............                      [ 97%]
 tests\unit\test_yfinance_provider.py ............................        [100%]
 
-===================== 1119 passed, 1 deselected in 49.27s =====================
+===================== 1153 passed, 1 deselected in 58.51s =====================
 
 
 === ruff check ===
@@ -132,6 +125,12 @@ tests/unit/test_repository.py:219:    holding = holding.model_copy(update={"tick
 tests/unit/test_repository.py:230:    holding = holding.model_copy(update={"shares": shares})  # model_copy skips validation
 tests/unit/test_risk.py:10:  one row per common return date. Rows need not be consecutive sessions; the risk window may skip
 tests/unit/test_risk.py:587:    # (rule 3: the risk window may skip dropped days) and nothing filled.
+tests/unit/test_risk_data.py:62:    """Fully synthetic closes that change every session; `skip[ticker]` removes one session."""
+tests/unit/test_risk_data.py:64:    def __init__(self, skip=None):
+tests/unit/test_risk_data.py:65:        self.skip = skip or {}
+tests/unit/test_risk_data.py:74:        if ticker in self.skip:
+tests/unit/test_risk_data.py:75:            frame = frame.drop(pd.Timestamp(self.skip[ticker]))
+tests/unit/test_risk_data.py:241:    view = load_risk(holdings, "demo", _service(WobbleProvider(skip={"AAA.DEMO": gap})), 3, NOW)
 
 
 === network libraries in tests/ (must be opt-in/live only) ===
@@ -144,6 +143,8 @@ tests/unit/test_market_data_service.py:21:from copilot.market_data.yfinance_prov
 tests/unit/test_market_data_service.py:240:def test_invalid_requests(service):
 tests/unit/test_market_data_service.py:475:    """Synthetic yfinance responses whose Jan 31 bar moves until the session closes."""
 tests/unit/test_overview_data.py:122:    assert "Yahoo Finance via yfinance" in source_label("local")
+tests/unit/test_risk_charts.py:276:            "Data version 2026-10-20 -+ Data: Yahoo Finance via yfinance (unofficial, personal use)"
+tests/unit/test_risk_data.py:372:        "Data version 2026-10-20 -+ Data: Yahoo Finance via yfinance (unofficial, personal use)"
 tests/unit/test_settings_loader.py:18:    assert s.require_anthropic_api_key() == "sk-dotenv"
 tests/unit/test_settings_loader.py:39:    assert s.anthropic_api_key is None
 tests/unit/test_settings_loader.py:45:    assert s.anthropic_api_key is None
@@ -178,7 +179,29 @@ scripts/review_checks.ps1:40:Section "possible API keys (expect no output)"     
 (no output)
 
 === git diff of tests/, unstaged (edits to existing tests) ===
-(no output)
+diff --git a/tests/unit/test_overview_data.py b/tests/unit/test_overview_data.py
+index 13103b0..fcda2ae 100644
+--- a/tests/unit/test_overview_data.py
++++ b/tests/unit/test_overview_data.py
+@@ -166,7 +166,7 @@ def test_overview_tab_shows_total_session_source_and_table(monkeypatch):
+     replace_with_sample(store, "demo")
+     app = _demo_app(monkeypatch, store)
+     assert not app.exception and not app.error
+-    [metric] = app.metric
++    [metric] = app.tabs[0].metric
+     assert metric.label == "Total value (USD)"
+     captions = " ".join(c.value for c in app.caption)
+     assert "Valuation session" in captions and "Synthetic demo data" in captions
+@@ -192,7 +192,7 @@ def test_overview_tab_charts_the_same_ticker_value_pairs_as_the_table(monkeypatc
+     store = SessionHoldingsStore()
+     replace_with_sample(store, "demo")
+     app = _demo_app(monkeypatch, store)
+-    [chart] = app.get("plotly_chart")
++    [chart] = app.tabs[0].get("plotly_chart")
+     [trace] = json.loads(chart.proto.spec)["data"]
+     [table] = [d.value for d in app.dataframe if "Weight" in d.value.columns]
+     shown = {
+
 
 === git diff of tests/, staged (edits to existing tests) ===
 (no output)

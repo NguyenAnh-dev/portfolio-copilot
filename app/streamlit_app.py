@@ -2,6 +2,7 @@ import streamlit as st
 
 from components.holdings_editor import render_holdings_editor
 from components.overview import render_overview
+from components.risk import render_risk
 from copilot.db.repository import HoldingsRepository
 from copilot.db.schema import MIGRATION_REQUIRED_MESSAGE, DatabaseMigrationRequiredError
 from copilot.db.session_store import SessionHoldingsStore
@@ -48,8 +49,10 @@ def _market_service(app_mode: str):
     return build_market_service(app_mode, _local_engine)
 
 
-overview_tab, holdings_tab = st.tabs(["Overview", "Holdings"])
+overview_tab, risk_tab, holdings_tab = st.tabs(["Overview", "Risk", "Holdings"])
 with holdings_tab:
     render_holdings_editor(storage, settings.app_mode, validator)
 with overview_tab:
     render_overview(storage, settings.app_mode, _market_service(settings.app_mode))
+with risk_tab:
+    render_risk(storage, settings.app_mode, _market_service(settings.app_mode))
