@@ -1,17 +1,32 @@
-Review evidence generated 2026-10-20T17:21:01
+Review evidence generated 2026-10-21T15:03:30
 
 === git status (short) ===
- M app/streamlit_app.py
  M review_output.txt
-?? app/components/whatif.py
-?? app/whatif_data.py
-?? tests/unit/test_whatif_data.py
+ M src/copilot/validation.py
+?? evals/
+?? src/copilot/tools/
+?? tests/unit/conftest.py
+?? tests/unit/test_tools_errors.py
+?? tests/unit/test_tools_field_metadata.py
+?? tests/unit/test_tools_registry.py
+?? tests/unit/test_tools_results.py
+?? tests/unit/tools_support.py
 
 
 === untracked files ===
-app/components/whatif.py
-app/whatif_data.py
-tests/unit/test_whatif_data.py
+evals/cases.yaml
+src/copilot/tools/__init__.py
+src/copilot/tools/envelope.py
+src/copilot/tools/field_metadata.py
+src/copilot/tools/handlers.py
+src/copilot/tools/registry.py
+src/copilot/tools/schemas.py
+tests/unit/conftest.py
+tests/unit/test_tools_errors.py
+tests/unit/test_tools_field_metadata.py
+tests/unit/test_tools_registry.py
+tests/unit/test_tools_results.py
+tests/unit/tools_support.py
 
 
 === git diff --stat (unstaged) ===
@@ -22,9 +37,10 @@ At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
     + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
  
- app/streamlit_app.py |   7 +-
- review_output.txt    | 182 ++-------------------------------------------------
- 2 files changed, 12 insertions(+), 177 deletions(-)
+warning: in the working copy of 'src/copilot/validation.py', CRLF will be replaced by LF the next time Git touches it
+ review_output.txt         | 200 ++++++----------------------------------------
+ src/copilot/validation.py |  19 ++++-
+ 2 files changed, 38 insertions(+), 181 deletions(-)
 
 
 === git diff --cached --stat (staged) ===
@@ -43,57 +59,63 @@ rootdir: D:\Projects\portfolio-copilot
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.15.1, hypothesis-6.168.5, platformdirs-4.12.3
-collected 1199 items / 1 deselected / 1198 selected
+collected 1406 items / 1 deselected / 1405 selected
 
 tests\unit\test_alignment.py ........................................... [  3%]
-.....                                                                    [  4%]
-tests\unit\test_app_holdings.py ........................................ [  7%]
-.......                                                                  [  7%]
-tests\unit\test_benchmark.py .........................................   [ 11%]
-tests\unit\test_calendar.py ..............                               [ 12%]
-tests\unit\test_concentration.py ...................................     [ 15%]
-tests\unit\test_config.py .........                                      [ 16%]
-tests\unit\test_context.py ............................................. [ 19%]
-........................................................................ [ 25%]
-...................                                                      [ 27%]
-tests\unit\test_context_data_version.py .......                          [ 28%]
-tests\unit\test_coverage_data.py ............                            [ 29%]
-tests\unit\test_domain.py .............................................. [ 32%]
-.........................................                                [ 36%]
-tests\unit\test_golden_crosscheck.py ................                    [ 37%]
-tests\unit\test_market_data_service.py ................................. [ 40%]
-..................                                                       [ 41%]
-tests\unit\test_overview_data.py ...............                         [ 43%]
-tests\unit\test_performance.py ......................................... [ 46%]
-.........                                                                [ 47%]
-tests\unit\test_price_cache.py ....................                      [ 49%]
-tests\unit\test_price_series.py ......................................   [ 52%]
-tests\unit\test_reallocation.py ........................................ [ 55%]
-..............................                                           [ 58%]
-tests\unit\test_reallocation_benchmark.py .............                  [ 59%]
-tests\unit\test_replace_holdings.py ................                     [ 60%]
-tests\unit\test_repository.py .......................................... [ 64%]
-.....................                                                    [ 65%]
-tests\unit\test_returns.py ............                                  [ 66%]
-tests\unit\test_risk.py .............................................    [ 70%]
-tests\unit\test_risk_charts.py ......                                    [ 71%]
-tests\unit\test_risk_data.py ............................                [ 73%]
-tests\unit\test_schema_compat.py ............                            [ 74%]
-tests\unit\test_session_store.py ....................................... [ 77%]
-............................................                             [ 81%]
-tests\unit\test_settings_loader.py ..........                            [ 82%]
-tests\unit\test_smoke.py .                                               [ 82%]
-tests\unit\test_synthetic_provider.py .................................. [ 85%]
-..                                                                       [ 85%]
-tests\unit\test_validation.py .......................................... [ 88%]
-................                                                         [ 90%]
-tests\unit\test_valuation.py ........................................... [ 93%]
-..                                                                       [ 93%]
-tests\unit\test_whatif_data.py .................................         [ 96%]
-tests\unit\test_yfinance_internals.py .............                      [ 97%]
+.....                                                                    [  3%]
+tests\unit\test_app_holdings.py ........................................ [  6%]
+.......                                                                  [  6%]
+tests\unit\test_benchmark.py .........................................   [  9%]
+tests\unit\test_calendar.py ..............                               [ 10%]
+tests\unit\test_concentration.py ...................................     [ 13%]
+tests\unit\test_config.py .........                                      [ 13%]
+tests\unit\test_context.py ............................................. [ 17%]
+........................................................................ [ 22%]
+...................                                                      [ 23%]
+tests\unit\test_context_data_version.py .......                          [ 23%]
+tests\unit\test_coverage_data.py ............                            [ 24%]
+tests\unit\test_domain.py .............................................. [ 28%]
+.........................................                                [ 31%]
+tests\unit\test_golden_crosscheck.py ................                    [ 32%]
+tests\unit\test_market_data_service.py ................................. [ 34%]
+..................                                                       [ 35%]
+tests\unit\test_overview_data.py ...............                         [ 36%]
+tests\unit\test_performance.py ......................................... [ 39%]
+.........                                                                [ 40%]
+tests\unit\test_price_cache.py ....................                      [ 41%]
+tests\unit\test_price_series.py ......................................   [ 44%]
+tests\unit\test_reallocation.py ........................................ [ 47%]
+..............................                                           [ 49%]
+tests\unit\test_reallocation_benchmark.py .............                  [ 50%]
+tests\unit\test_replace_holdings.py ................                     [ 51%]
+tests\unit\test_repository.py .......................................... [ 54%]
+.....................                                                    [ 56%]
+tests\unit\test_returns.py ............                                  [ 56%]
+tests\unit\test_risk.py .............................................    [ 60%]
+tests\unit\test_risk_charts.py ......                                    [ 60%]
+tests\unit\test_risk_data.py ............................                [ 62%]
+tests\unit\test_schema_compat.py ............                            [ 63%]
+tests\unit\test_session_store.py ....................................... [ 66%]
+............................................                             [ 69%]
+tests\unit\test_settings_loader.py ..........                            [ 70%]
+tests\unit\test_smoke.py .                                               [ 70%]
+tests\unit\test_synthetic_provider.py .................................. [ 72%]
+..                                                                       [ 72%]
+tests\unit\test_tools_errors.py ........................                 [ 74%]
+tests\unit\test_tools_field_metadata.py ....................             [ 75%]
+tests\unit\test_tools_registry.py ...................................... [ 78%]
+.........................................                                [ 81%]
+tests\unit\test_tools_results.py ....................................... [ 84%]
+.............................................                            [ 87%]
+tests\unit\test_validation.py .......................................... [ 90%]
+................                                                         [ 91%]
+tests\unit\test_valuation.py ........................................... [ 94%]
+..                                                                       [ 94%]
+tests\unit\test_whatif_data.py .................................         [ 97%]
+tests\unit\test_yfinance_internals.py .............                      [ 98%]
 tests\unit\test_yfinance_provider.py ............................        [100%]
 
-================ 1198 passed, 1 deselected in 90.75s (0:01:30) ================
+=============== 1405 passed, 1 deselected in 110.15s (0:01:50) ================
 
 
 === ruff check ===
@@ -144,8 +166,8 @@ tests/unit/test_market_data_service.py:21:from copilot.market_data.yfinance_prov
 tests/unit/test_market_data_service.py:240:def test_invalid_requests(service):
 tests/unit/test_market_data_service.py:475:    """Synthetic yfinance responses whose Jan 31 bar moves until the session closes."""
 tests/unit/test_overview_data.py:122:    assert "Yahoo Finance via yfinance" in source_label("local")
-tests/unit/test_risk_charts.py:276:            "Data version 2026-10-20 -+ Data: Yahoo Finance via yfinance (unofficial, personal use)"
-tests/unit/test_risk_data.py:372:        "Data version 2026-10-20 -+ Data: Yahoo Finance via yfinance (unofficial, personal use)"
+tests/unit/test_risk_charts.py:276:            "Data version 2026-10-20 · Data: Yahoo Finance via yfinance (unofficial, personal use)"
+tests/unit/test_risk_data.py:372:        "Data version 2026-10-20 · Data: Yahoo Finance via yfinance (unofficial, personal use)"
 tests/unit/test_settings_loader.py:18:    assert s.require_anthropic_api_key() == "sk-dotenv"
 tests/unit/test_settings_loader.py:39:    assert s.anthropic_api_key is None
 tests/unit/test_settings_loader.py:45:    assert s.anthropic_api_key is None

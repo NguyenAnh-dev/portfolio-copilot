@@ -27,6 +27,13 @@ ALLOWED_EXCHANGES = frozenset({"NMS", "NYQ", "ASE", "PCX", "BTS", "NGM", "NCM"})
 UNSUPPORTED_LISTING = "Cannot confirm a supported US listing."
 
 
+class VerificationUnavailable(str):
+    """A rejection message that says the ticker could not be verified right now (an outage, a rate
+    limit or stale metadata), not that it is ineligible. It is still the plain message text, so
+    callers that only show it are unaffected; the tool layer reads the type to report the outage
+    as a data problem and not as an unknown ticker."""
+
+
 class InfoSource(Protocol):
     def get_info(self, ticker: str) -> VersionedInfo: ...
 
@@ -67,15 +74,19 @@ class LocalTickerValidator:
         except UnknownTicker:
             return f"{ticker} was not found by the market-data provider."
         except RateLimited:
-            return f"Cannot verify {ticker} right now: provider is rate limiting. Try again later."
+            return VerificationUnavailable(
+                f"Cannot verify {ticker} right now: provider is rate limiting. Try again later."
+            )
         except ProviderUnavailable:
-            return f"Cannot verify {ticker} right now: provider is unavailable. Try again later."
+            return VerificationUnavailable(
+                f"Cannot verify {ticker} right now: provider is unavailable. Try again later."
+            )
         except MarketDataError as exc:
-            return f"Cannot verify {ticker} right now ({exc})."
+            return VerificationUnavailable(f"Cannot verify {ticker} right now ({exc}).")
         if any(w.code == STALE_CACHE for w in versioned.warnings):
             # The service served expired metadata because a refresh failed. Eligibility is only
             # ever judged from details that were just confirmed, so this is a retry, not a pass.
-            return (
+            return VerificationUnavailable(
                 f"Cannot verify {ticker} right now: the provider could not refresh its listing "
                 "details. Try again later."
             )

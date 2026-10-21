@@ -737,11 +737,16 @@ Any material departure from this plan gets explained before it's made.
   - [x] 4.2
   - [x] 4.3
   - [x] 4.4
-- [ ] M5: 5.1 · 5.2 · 5.3 · 5.4 · 5.5
+- [ ] M5:
+  - [x] 5.1
+  - [ ] 5.2
+  - [ ] 5.3
+  - [ ] 5.4
+  - [ ] 5.5
 - [ ] M6: 6.1 · 6.2
 - [ ] M7: 7.1 · 7.2 · 7.3
 
-**Current task:** 4.4 review passed · **Next:** 5.1
+**Current task:** 5.1 review passed · **Next:** 5.2
 
 ### Deferred items (noted during Task 1.2 planning)
 
