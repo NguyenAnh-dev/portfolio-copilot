@@ -23,6 +23,9 @@ from storage import DEFAULT_DB_PATH, PROJECT_ROOT, sqlite_engine
 
 APP_FILE = str(Path(__file__).resolve().parents[2] / "app" / "streamlit_app.py")
 
+# The app runs on the frozen test clock (clock_support.FROZEN_NOW), never the real date.
+pytestmark = pytest.mark.usefixtures("frozen_now")
+
 
 def _pairs(storage):
     return [(h.ticker, str(h.shares)) for h in storage.list_holdings()]

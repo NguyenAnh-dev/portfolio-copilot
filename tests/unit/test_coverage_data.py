@@ -7,6 +7,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pytest
+from clock_support import FROZEN_NOW
 from sqlalchemy import create_engine
 from sqlalchemy.pool import StaticPool
 from streamlit.testing.v1 import AppTest
@@ -44,6 +46,9 @@ APP_FILE = str(Path(__file__).resolve().parents[2] / "app" / "streamlit_app.py")
 NOW = datetime(2026, 10, 20, 21, 0, tzinfo=UTC)
 LATEST = latest_completed_session(NOW)
 COVERAGE_TAB = 2
+
+# The app runs on the frozen test clock (clock_support.FROZEN_NOW), never the real date.
+pytestmark = pytest.mark.usefixtures("frozen_now")
 
 
 class GapProvider:
@@ -222,7 +227,7 @@ def _app(monkeypatch, provider=None, holdings=None):
         monkeypatch.setattr(
             overview_data,
             "build_market_service",
-            lambda app_mode, engine_factory: _service(provider, clock=lambda: datetime.now(UTC)),
+            lambda app_mode, engine_factory: _service(provider, clock=lambda: FROZEN_NOW),
         )
     app = AppTest.from_file(APP_FILE, default_timeout=60)
     app.run()
@@ -250,8 +255,8 @@ def test_tab_has_its_own_lookback_selector_defaulting_to_3y(monkeypatch):
 
 
 def test_tab_shows_the_gap_windows_reasons_and_per_ticker_drops(monkeypatch):
-    # The app runs on the real clock, so the gap is placed from the latest completed session now.
-    latest = latest_completed_session(datetime.now(UTC))
+    # The app runs on the frozen test clock, so the gap is placed from its latest completed session.
+    latest = latest_completed_session(FROZEN_NOW)
     sessions = consecutive_sessions(latest - timedelta(days=2000), latest)
     gap = sessions[-200]
     provider = GapProvider(skip={"AAA.DEMO": [gap]})

@@ -34,6 +34,9 @@ NOW = datetime(2026, 10, 20, 21, 0, tzinfo=UTC)
 LATEST = latest_completed_session(NOW)
 APPROX = {"rel": 1e-9, "abs": 1e-12}
 
+# The app runs on the frozen test clock (clock_support.FROZEN_NOW), never the real date.
+pytestmark = pytest.mark.usefixtures("frozen_now")
+
 # Price rules. Let k be a session's distance from LATEST in sessions (0 on LATEST). A ticker closes
 # at its first price when k is even and at its second price when k is odd.
 #

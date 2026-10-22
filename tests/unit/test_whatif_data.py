@@ -5,6 +5,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 import streamlit as st
+from clock_support import FROZEN_NOW
 from sqlalchemy import create_engine
 from sqlalchemy.pool import StaticPool
 from streamlit.testing.v1 import AppTest
@@ -43,6 +44,9 @@ from whatif_data import (
 APP_FILE = str(Path(__file__).resolve().parents[2] / "app" / "streamlit_app.py")
 NOW = datetime(2026, 10, 20, 21, 0, tzinfo=UTC)
 LATEST = latest_completed_session(NOW)
+
+# The app runs on the frozen test clock (clock_support.FROZEN_NOW), never the real date.
+pytestmark = pytest.mark.usefixtures("frozen_now")
 
 
 def _engine():
@@ -463,8 +467,8 @@ class AlternatingProvider:
         return PriceSeries(ticker=ticker, source="fake", data=frame)
 
 
-def _live_clock_service(provider):
-    return MarketDataService(provider, PriceCache(_engine()))
+def _frozen_clock_service(provider):
+    return MarketDataService(provider, PriceCache(_engine()), clock=lambda: FROZEN_NOW)
 
 
 def _rendered_app(monkeypatch, provider, holdings):
@@ -472,7 +476,7 @@ def _rendered_app(monkeypatch, provider, holdings):
     (sell half the first holding, buy IDX.DEMO)."""
     monkeypatch.setenv("APP_MODE", "demo")
     monkeypatch.setattr(
-        overview_data, "build_market_service", lambda mode, factory: _live_clock_service(provider)
+        overview_data, "build_market_service", lambda mode, factory: _frozen_clock_service(provider)
     )
     store = SessionHoldingsStore()
     store.replace_holdings(holdings)
@@ -510,7 +514,7 @@ def test_a_warning_on_one_side_only_is_scoped_to_that_side():
     holdings = [Holding(ticker="BOND.DEMO", shares="10")]
     provider = AlternatingProvider({"BOND.DEMO": 0.0, "IDX.DEMO": 0.01})
     trade = build_trade("BOND.DEMO", "IDX.DEMO", "fraction", "0.5")
-    view = load_whatif(holdings, "demo", _live_clock_service(provider), trade, 3, NOW)
+    view = load_whatif(holdings, "demo", _frozen_clock_service(provider), trade, 3, NOW)
 
     scoped = {scope for scope, w in scenario_warnings(view) if w.code == "ZERO_VARIANCE"}
     assert scoped == {"Before"}  # a flat single holding; the mixed portfolio moves
@@ -550,10 +554,10 @@ def test_has_negative_risk_contribution_reads_either_side():
     trade = build_trade("EVCO.DEMO", "IDX.DEMO", "fraction", "0.5")
 
     assert has_negative_risk_contribution(
-        load_whatif(holdings, "demo", _live_clock_service(hedged), trade, 3, NOW)
+        load_whatif(holdings, "demo", _frozen_clock_service(hedged), trade, 3, NOW)
     )
     assert not has_negative_risk_contribution(
-        load_whatif(holdings, "demo", _live_clock_service(plain), trade, 3, NOW)
+        load_whatif(holdings, "demo", _frozen_clock_service(plain), trade, 3, NOW)
     )
 
 

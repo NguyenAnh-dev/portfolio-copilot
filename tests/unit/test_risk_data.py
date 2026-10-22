@@ -43,6 +43,9 @@ APP_FILE = str(Path(__file__).resolve().parents[2] / "app" / "streamlit_app.py")
 NOW = datetime(2026, 10, 20, 21, 0, tzinfo=UTC)
 LATEST = latest_completed_session(NOW)
 
+# The app runs on the frozen test clock (clock_support.FROZEN_NOW), never the real date.
+pytestmark = pytest.mark.usefixtures("frozen_now")
+
 
 def _engine():
     return create_engine(
@@ -289,11 +292,12 @@ def test_risk_tab_labels_say_hypothetical_and_positions_and_disclose_exclusions(
     assert lookback.options == ["1y", "3y", "5y"]
 
 
-def test_risk_tab_numbers_equal_the_data_layer(monkeypatch):
+def test_risk_tab_numbers_equal_the_data_layer(monkeypatch, frozen_now):
     app = _app_with_sample(monkeypatch)
     store = app.session_state["holdings_store"]
-    service = _service(SyntheticProvider())
-    view = load_risk(store.list_holdings(), "demo", service, 3, datetime.now(UTC))
+    now = frozen_now
+    service = MarketDataService(SyntheticProvider(), PriceCache(_engine()), clock=lambda: now)
+    view = load_risk(store.list_holdings(), "demo", service, 3, now)
     shown = {m.label: m.value for m in app.metric}
     for row in metric_rows(view):
         assert shown[row.label] == row.portfolio
@@ -374,10 +378,10 @@ def test_provenance_line_in_local_mode_names_yahoo_and_is_not_labelled_synthetic
     assert "ynthetic" not in line
 
 
-def test_risk_tab_shows_source_synthetic_label_and_fetch_date(monkeypatch):
+def test_risk_tab_shows_source_synthetic_label_and_fetch_date(monkeypatch, frozen_now):
     app = _app_with_sample(monkeypatch)
     captions = [c.value for c in app.tabs[1].caption]
-    today = datetime.now(UTC).date().isoformat()
+    today = frozen_now.date().isoformat()
     assert f"Data version {today} · Synthetic demo data" in captions
 
 

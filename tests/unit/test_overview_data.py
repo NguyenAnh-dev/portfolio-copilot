@@ -26,6 +26,9 @@ from sample_portfolios import DEMO_SAMPLE, replace_with_sample
 
 NOW = datetime(2026, 10, 20, 21, 0, tzinfo=UTC)  # after the close of Tuesday 2026-10-20
 LATEST = latest_completed_session(NOW)
+
+# The app runs on the frozen test clock (clock_support.FROZEN_NOW), never the real date.
+pytestmark = pytest.mark.usefixtures("frozen_now")
 PRICES = {"AAA": 50.0, "BBB": 100.0, LOCAL_BENCHMARK: 10.0}
 
 
