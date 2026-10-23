@@ -1,45 +1,25 @@
-Review evidence generated 2026-10-22T16:15:49
+Review evidence generated 2026-10-22T23:22:37
 
 === git status (short) ===
- M CLAUDE.md
+ M docs/PLAN.md
+ M docs/notes.md
+ M pyproject.toml
  M review_output.txt
- M tests/unit/conftest.py
- M tests/unit/test_app_holdings.py
- M tests/unit/test_coverage_data.py
- M tests/unit/test_overview_data.py
- M tests/unit/test_risk_charts.py
- M tests/unit/test_risk_data.py
- M tests/unit/test_whatif_data.py
-?? src/copilot/agent/
-?? tests/unit/agent_support.py
-?? tests/unit/clock_support.py
-?? tests/unit/test_agent_render.py
-?? tests/unit/test_agent_statements.py
-?? tests/unit/test_agent_verifier.py
-?? tests/unit/test_agent_with_tools.py
-?? tests/unit/test_agent_wording.py
-?? tests/unit/test_clock_support.py
+ M src/copilot/agent/__init__.py
+ M uv.lock
+?? src/copilot/agent/client.py
+?? src/copilot/agent/loop.py
+?? tests/unit/test_agent_loop.py
 
 
 === untracked files ===
-src/copilot/agent/__init__.py
-src/copilot/agent/metrics.py
-src/copilot/agent/render.py
-src/copilot/agent/statements.py
-src/copilot/agent/verifier.py
-src/copilot/agent/wording.py
-tests/unit/agent_support.py
-tests/unit/clock_support.py
-tests/unit/test_agent_render.py
-tests/unit/test_agent_statements.py
-tests/unit/test_agent_verifier.py
-tests/unit/test_agent_with_tools.py
-tests/unit/test_agent_wording.py
-tests/unit/test_clock_support.py
+src/copilot/agent/client.py
+src/copilot/agent/loop.py
+tests/unit/test_agent_loop.py
 
 
 === git diff --stat (unstaged) ===
-git : warning: in the working copy of 'CLAUDE.md', CRLF will be replaced by LF the next time Git touches it
+git : warning: in the working copy of 'docs/notes.md', CRLF will be replaced by LF the next time Git touches it
 At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
 + Section "git diff --stat (unstaged)"         { git diff --stat }
 +                                                ~~~~~~~~~~~~~~~
@@ -47,29 +27,32 @@ At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:26 char:48
     + FullyQualifiedErrorId : NativeCommandError
  
 warning: in the working copy of 'review_output.txt', CRLF will be replaced by LF the next time Git touches it
-warning: in the working copy of 'tests/unit/test_coverage_data.py', CRLF will be replaced by LF the next time Git 
-touches it
-warning: in the working copy of 'tests/unit/test_risk_charts.py', CRLF will be replaced by LF the next time Git 
-touches it
-warning: in the working copy of 'tests/unit/test_risk_data.py', CRLF will be replaced by LF the next time Git touches 
-it
- CLAUDE.md                        | 125 ++++++++++++++++++++-
- review_output.txt                | 231 ++++++---------------------------------
- tests/unit/conftest.py           |  12 +-
- tests/unit/test_app_holdings.py  |   3 +
- tests/unit/test_coverage_data.py |  11 +-
- tests/unit/test_overview_data.py |   3 +
- tests/unit/test_risk_charts.py   |   3 +
- tests/unit/test_risk_data.py     |  14 ++-
- tests/unit/test_whatif_data.py   |  16 ++-
- 9 files changed, 203 insertions(+), 215 deletions(-)
+ docs/PLAN.md                  |   4 +-
+ docs/notes.md                 |   5 +
+ pyproject.toml                |   1 +
+ review_output.txt             | 475 ++----------------------------------------
+ src/copilot/agent/__init__.py |   8 +-
+ uv.lock                       | 194 +++++++++++++++++
+ 6 files changed, 221 insertions(+), 466 deletions(-)
 
 
 === git diff --cached --stat (staged) ===
 (no output)
 
 === pyproject.toml diff, unstaged (new dependencies?) ===
-(no output)
+diff --git a/pyproject.toml b/pyproject.toml
+index 2566eee..84eb400 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -5,6 +5,7 @@ description = "Single-user portfolio risk dashboard with a verified, tool-callin
+ readme = "README.md"
+ requires-python = ">=3.12"
+ dependencies = [
++    "anthropic>=2.1.0",
+     "exchange-calendars>=4.13.2",
+     "pandas>=3.0.6",
+     "plotly>=7.1.0",
+
 
 === pyproject.toml diff, staged (new dependencies?) ===
 (no output)
@@ -81,63 +64,65 @@ rootdir: D:\Projects\portfolio-copilot
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.15.1, hypothesis-6.168.5, platformdirs-4.12.3
-collected 1633 items / 1 deselected / 1632 selected
+collected 1696 items / 1 deselected / 1695 selected
 
-tests\unit\test_agent_render.py ........................................ [  2%]
-......................                                                   [  3%]
-tests\unit\test_agent_statements.py ...............................      [  5%]
-tests\unit\test_agent_verifier.py ...................................... [  8%]
-..............................................................           [ 11%]
-tests\unit\test_agent_with_tools.py ....                                 [ 12%]
-tests\unit\test_agent_wording.py ......................                  [ 13%]
-tests\unit\test_alignment.py ........................................... [ 16%]
-.....                                                                    [ 16%]
-tests\unit\test_app_holdings.py ........................................ [ 18%]
-.......                                                                  [ 19%]
-tests\unit\test_benchmark.py .........................................   [ 21%]
-tests\unit\test_calendar.py ..............                               [ 22%]
-tests\unit\test_clock_support.py ........                                [ 23%]
-tests\unit\test_concentration.py ...................................     [ 25%]
-tests\unit\test_config.py .........                                      [ 25%]
-tests\unit\test_context.py ............................................. [ 28%]
-........................................................................ [ 32%]
-...................                                                      [ 34%]
-tests\unit\test_context_data_version.py .......                          [ 34%]
-tests\unit\test_coverage_data.py ............                            [ 35%]
-tests\unit\test_domain.py .............................................. [ 38%]
-.........................................                                [ 40%]
-tests\unit\test_golden_crosscheck.py ................                    [ 41%]
-tests\unit\test_market_data_service.py ................................. [ 43%]
-..................                                                       [ 44%]
-tests\unit\test_overview_data.py ...............                         [ 45%]
-tests\unit\test_performance.py ......................................... [ 48%]
-.........                                                                [ 48%]
-tests\unit\test_price_cache.py ....................                      [ 49%]
-tests\unit\test_price_series.py ......................................   [ 52%]
-tests\unit\test_reallocation.py ........................................ [ 54%]
-..............................                                           [ 56%]
-tests\unit\test_reallocation_benchmark.py .............                  [ 57%]
-tests\unit\test_replace_holdings.py ................                     [ 58%]
-tests\unit\test_repository.py .......................................... [ 60%]
-.....................                                                    [ 62%]
-tests\unit\test_returns.py ............                                  [ 62%]
-tests\unit\test_risk.py .............................................    [ 65%]
-tests\unit\test_risk_charts.py ......                                    [ 66%]
-tests\unit\test_risk_data.py ............................                [ 67%]
-tests\unit\test_schema_compat.py ............                            [ 68%]
-tests\unit\test_session_store.py ....................................... [ 70%]
-............................................                             [ 73%]
-tests\unit\test_settings_loader.py ..........                            [ 74%]
-tests\unit\test_smoke.py .                                               [ 74%]
-tests\unit\test_synthetic_provider.py .................................. [ 76%]
-..                                                                       [ 76%]
-tests\unit\test_tools_errors.py ........................                 [ 77%]
+tests\unit\test_agent_loop.py .......................................... [  2%]
+.....................                                                    [  3%]
+tests\unit\test_agent_render.py ........................................ [  6%]
+......................                                                   [  7%]
+tests\unit\test_agent_statements.py ...............................      [  9%]
+tests\unit\test_agent_verifier.py ...................................... [ 11%]
+..............................................................           [ 15%]
+tests\unit\test_agent_with_tools.py ....                                 [ 15%]
+tests\unit\test_agent_wording.py ......................                  [ 16%]
+tests\unit\test_alignment.py ........................................... [ 19%]
+.....                                                                    [ 19%]
+tests\unit\test_app_holdings.py ........................................ [ 21%]
+.......                                                                  [ 22%]
+tests\unit\test_benchmark.py .........................................   [ 24%]
+tests\unit\test_calendar.py ..............                               [ 25%]
+tests\unit\test_clock_support.py ........                                [ 25%]
+tests\unit\test_concentration.py ...................................     [ 28%]
+tests\unit\test_config.py .........                                      [ 28%]
+tests\unit\test_context.py ............................................. [ 31%]
+........................................................................ [ 35%]
+...................                                                      [ 36%]
+tests\unit\test_context_data_version.py .......                          [ 36%]
+tests\unit\test_coverage_data.py ............                            [ 37%]
+tests\unit\test_domain.py .............................................. [ 40%]
+.........................................                                [ 42%]
+tests\unit\test_golden_crosscheck.py ................                    [ 43%]
+tests\unit\test_market_data_service.py ................................. [ 45%]
+..................                                                       [ 46%]
+tests\unit\test_overview_data.py ...............                         [ 47%]
+tests\unit\test_performance.py ......................................... [ 50%]
+.........                                                                [ 50%]
+tests\unit\test_price_cache.py ....................                      [ 51%]
+tests\unit\test_price_series.py ......................................   [ 54%]
+tests\unit\test_reallocation.py ........................................ [ 56%]
+..............................                                           [ 58%]
+tests\unit\test_reallocation_benchmark.py .............                  [ 58%]
+tests\unit\test_replace_holdings.py ................                     [ 59%]
+tests\unit\test_repository.py .......................................... [ 62%]
+.....................                                                    [ 63%]
+tests\unit\test_returns.py ............                                  [ 64%]
+tests\unit\test_risk.py .............................................    [ 66%]
+tests\unit\test_risk_charts.py ......                                    [ 67%]
+tests\unit\test_risk_data.py ............................                [ 68%]
+tests\unit\test_schema_compat.py ............                            [ 69%]
+tests\unit\test_session_store.py ....................................... [ 71%]
+............................................                             [ 74%]
+tests\unit\test_settings_loader.py ..........                            [ 75%]
+tests\unit\test_smoke.py .                                               [ 75%]
+tests\unit\test_synthetic_provider.py .................................. [ 77%]
+..                                                                       [ 77%]
+tests\unit\test_tools_errors.py ........................                 [ 78%]
 tests\unit\test_tools_field_metadata.py ....................             [ 79%]
-tests\unit\test_tools_registry.py ...................................... [ 81%]
+tests\unit\test_tools_registry.py ...................................... [ 82%]
 .........................................                                [ 84%]
 tests\unit\test_tools_results.py ....................................... [ 86%]
 .............................................                            [ 89%]
-tests\unit\test_validation.py .......................................... [ 91%]
+tests\unit\test_validation.py .......................................... [ 92%]
 ................                                                         [ 92%]
 tests\unit\test_valuation.py ........................................... [ 95%]
 ..                                                                       [ 95%]
@@ -145,7 +130,7 @@ tests\unit\test_whatif_data.py .................................         [ 97%]
 tests\unit\test_yfinance_internals.py .............                      [ 98%]
 tests\unit\test_yfinance_provider.py ............................        [100%]
 
-================ 1632 passed, 1 deselected in 97.61s (0:01:37) ================
+=============== 1695 passed, 1 deselected in 118.33s (0:01:58) ================
 
 
 === ruff check ===
@@ -188,6 +173,58 @@ tests/unit/test_risk_data.py:244:    view = load_risk(holdings, "demo", _service
 
 === network libraries in tests/ (must be opt-in/live only) ===
 tests/unit/clock_support.py:15:  `frozen_now` fixture requests, so the order is explicit). The wrapper keeps that builder, and so
+tests/unit/test_agent_loop.py:7:import anthropic
+tests/unit/test_agent_loop.py:47:    return anthropic.types.Message.model_validate(
+tests/unit/test_agent_loop.py:85:        self.requests = []
+tests/unit/test_agent_loop.py:88:        self.requests.append(copy.deepcopy(kwargs))
+tests/unit/test_agent_loop.py:141:    return turn, client.messages.requests
+tests/unit/test_agent_loop.py:171:    turn, requests = run(
+tests/unit/test_agent_loop.py:193:    assert len(requests) == 2
+tests/unit/test_agent_loop.py:196:def test_requests_carry_model_limits_tools_and_the_tool_call_id(registry, current_hash):
+tests/unit/test_agent_loop.py:197:    _, requests = run(
+tests/unit/test_agent_loop.py:206:    for request in requests:
+tests/unit/test_agent_loop.py:213:    first, second = requests
+tests/unit/test_agent_loop.py:256:    turn, requests = run([message(use("toolu_c", COMPOSE_ANSWER, clarify))], registry, current_hash)
+tests/unit/test_agent_loop.py:259:    assert len(requests) == 1
+tests/unit/test_agent_loop.py:279:    turn, requests = run(
+tests/unit/test_agent_loop.py:291:    (retry,) = tool_results_sent(requests[2])
+tests/unit/test_agent_loop.py:301:    turn, requests = run(
+tests/unit/test_agent_loop.py:317:    assert len(requests) == 3  # one tool round, the answer, one retry; no third attempt
+tests/unit/test_agent_loop.py:330:    turn, requests = run(
+tests/unit/test_agent_loop.py:338:    nudge = requests[1]["messages"][-1]
+tests/unit/test_agent_loop.py:343:    turn, requests = run(
+tests/unit/test_agent_loop.py:353:    blocks = {b["tool_use_id"]: b for b in tool_results_sent(requests[1])}
+tests/unit/test_agent_loop.py:377:    turn, requests = run(
+tests/unit/test_agent_loop.py:387:    (block,) = tool_results_sent(requests[1])
+tests/unit/test_agent_loop.py:398:    turn, requests = run(script, registry, current_hash, max_tool_rounds=5)
+tests/unit/test_agent_loop.py:401:    assert len(requests) == 6
+tests/unit/test_agent_loop.py:430:    first, second = client.messages.requests
+tests/unit/test_agent_loop.py:448:    assert len(client.messages.requests) == 1
+tests/unit/test_agent_loop.py:453:    return httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
+tests/unit/test_agent_loop.py:459:        (anthropic.APITimeoutError(request=_request()), TIMEOUT),
+tests/unit/test_agent_loop.py:460:        (anthropic.APIConnectionError(request=_request()), MODEL_ERROR),
+tests/unit/test_agent_loop.py:548:    assert len(client.messages.requests) == 3  # no third answer is ever requested
+tests/unit/test_agent_loop.py:555:    turn, requests = run(
+tests/unit/test_agent_loop.py:566:    blocks = tool_results_sent(requests[2])
+tests/unit/test_agent_loop.py:578:            if len(self.requests) == 1:  # the saved holdings are edited after the first call
+tests/unit/test_agent_loop.py:643:    TIMEOUT: [message(use("toolu_r", *RISK)), anthropic.APITimeoutError(request=_request())],
+tests/unit/test_agent_loop.py:644:    MODEL_ERROR: [message(use("toolu_r", *RISK)), anthropic.APIConnectionError(request=_request())],
+tests/unit/test_agent_loop.py:669:    return anthropic.Anthropic(
+tests/unit/test_agent_loop.py:671:        base_url="http://anthropic.test",
+tests/unit/test_agent_loop.py:672:        http_client=anthropic.DefaultHttpxClient(transport=httpx2.MockTransport(handler)),
+tests/unit/test_agent_loop.py:815:    assert len(client.messages.requests) == 1
+tests/unit/test_agent_loop.py:853:    turn, requests = run(
+tests/unit/test_agent_loop.py:865:    (block,) = tool_results_sent(requests[1])
+tests/unit/test_agent_loop.py:872:    turn, requests = run(
+tests/unit/test_agent_loop.py:883:    assert len(requests) == 3
+tests/unit/test_agent_loop.py:884:    (cut,) = tool_results_sent(requests[2])
+tests/unit/test_agent_loop.py:892:    turn, requests = run(
+tests/unit/test_agent_loop.py:907:    assert len(requests) == 2
+tests/unit/test_agent_loop.py:913:    turn, requests = run(
+tests/unit/test_agent_loop.py:924:    assert len(requests) == 3 and len(turn.reports) == 1
+tests/unit/test_agent_loop.py:954:        make_client(Settings(anthropic_api_key=None))
+tests/unit/test_agent_loop.py:955:    client = make_client(Settings(anthropic_api_key="sk-test-not-a-real-key"))
+tests/unit/test_agent_loop.py:956:    assert isinstance(client, anthropic.Anthropic)
 tests/unit/test_config.py:26:    assert s.anthropic_api_key is None
 tests/unit/test_config.py:41:    assert s.require_anthropic_api_key() == "sk-test-123"
 tests/unit/test_config.py:57:        Settings().require_anthropic_api_key()
@@ -233,240 +270,7 @@ scripts/review_checks.ps1:40:Section "possible API keys (expect no output)"     
 (no output)
 
 === git diff of tests/, unstaged (edits to existing tests) ===
-git : warning: in the working copy of 'tests/unit/test_coverage_data.py', CRLF will be replaced by LF the next time 
-Git touches it
-At D:\Projects\portfolio-copilot\scripts\review_checks.ps1:44 char:68
-+ ...  of tests/, unstaged (edits to existing tests)" { git diff -- tests }
-+                                                       ~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-warning: in the working copy of 'tests/unit/test_risk_charts.py', CRLF will be replaced by LF the next time Git 
-touches it
-warning: in the working copy of 'tests/unit/test_risk_data.py', CRLF will be replaced by LF the next time Git touches 
-it
-diff --git a/tests/unit/conftest.py b/tests/unit/conftest.py
-index d9fda28..42d7d4b 100644
---- a/tests/unit/conftest.py
-+++ b/tests/unit/conftest.py
-@@ -1,6 +1,9 @@
--"""Fixtures for the tool-layer tests."""
-+"""Fixtures for the tool-layer tests, and the frozen clock for the app tests."""
-+
-+from datetime import datetime
- 
- import pytest
-+from clock_support import freeze_app_clock
- from tools_support import make_service
- 
- from copilot.domain import Holding
-@@ -8,6 +11,13 @@ from copilot.market_data.service import MarketDataService
- from copilot.market_data.synthetic_provider import SyntheticProvider
- 
- 
-+@pytest.fixture
-+def frozen_now(offline_local_market_service, monkeypatch) -> datetime:
-+    """Freeze every market-data clock lookup of the app at `clock_support.FROZEN_NOW`, wrapping
-+    the offline builder installed by `offline_local_market_service` (requested first)."""
-+    return freeze_app_clock(monkeypatch)
-+
-+
- @pytest.fixture
- def synthetic_service() -> MarketDataService:
-     return make_service(SyntheticProvider())
-diff --git a/tests/unit/test_app_holdings.py b/tests/unit/test_app_holdings.py
-index 5a6fddf..f8c8521 100644
---- a/tests/unit/test_app_holdings.py
-+++ b/tests/unit/test_app_holdings.py
-@@ -23,6 +23,9 @@ from storage import DEFAULT_DB_PATH, PROJECT_ROOT, sqlite_engine
- 
- APP_FILE = str(Path(__file__).resolve().parents[2] / "app" / "streamlit_app.py")
- 
-+# The app runs on the frozen test clock (clock_support.FROZEN_NOW), never the real date.
-+pytestmark = pytest.mark.usefixtures("frozen_now")
-+
- 
- def _pairs(storage):
-     return [(h.ticker, str(h.shares)) for h in storage.list_holdings()]
-diff --git a/tests/unit/test_coverage_data.py b/tests/unit/test_coverage_data.py
-index 36537b2..96bdf55 100644
---- a/tests/unit/test_coverage_data.py
-+++ b/tests/unit/test_coverage_data.py
-@@ -7,6 +7,8 @@ from pathlib import Path
- 
- import numpy as np
- import pandas as pd
-+import pytest
-+from clock_support import FROZEN_NOW
- from sqlalchemy import create_engine
- from sqlalchemy.pool import StaticPool
- from streamlit.testing.v1 import AppTest
-@@ -45,6 +47,9 @@ NOW = datetime(2026, 10, 20, 21, 0, tzinfo=UTC)
- LATEST = latest_completed_session(NOW)
- COVERAGE_TAB = 2
- 
-+# The app runs on the frozen test clock (clock_support.FROZEN_NOW), never the real date.
-+pytestmark = pytest.mark.usefixtures("frozen_now")
-+
- 
- class GapProvider:
-     """Synthetic closes that change every session. `skip[ticker]` lists sessions with no bar;
-@@ -222,7 +227,7 @@ def _app(monkeypatch, provider=None, holdings=None):
-         monkeypatch.setattr(
-             overview_data,
-             "build_market_service",
--            lambda app_mode, engine_factory: _service(provider, clock=lambda: datetime.now(UTC)),
-+            lambda app_mode, engine_factory: _service(provider, clock=lambda: FROZEN_NOW),
-         )
-     app = AppTest.from_file(APP_FILE, default_timeout=60)
-     app.run()
-@@ -250,8 +255,8 @@ def test_tab_has_its_own_lookback_selector_defaulting_to_3y(monkeypatch):
- 
- 
- def test_tab_shows_the_gap_windows_reasons_and_per_ticker_drops(monkeypatch):
--    # The app runs on the real clock, so the gap is placed from the latest completed session now.
--    latest = latest_completed_session(datetime.now(UTC))
-+    # The app runs on the frozen test clock, so the gap is placed from its latest completed session.
-+    latest = latest_completed_session(FROZEN_NOW)
-     sessions = consecutive_sessions(latest - timedelta(days=2000), latest)
-     gap = sessions[-200]
-     provider = GapProvider(skip={"AAA.DEMO": [gap]})
-diff --git a/tests/unit/test_overview_data.py b/tests/unit/test_overview_data.py
-index fcda2ae..59f0f95 100644
---- a/tests/unit/test_overview_data.py
-+++ b/tests/unit/test_overview_data.py
-@@ -26,6 +26,9 @@ from sample_portfolios import DEMO_SAMPLE, replace_with_sample
- 
- NOW = datetime(2026, 10, 20, 21, 0, tzinfo=UTC)  # after the close of Tuesday 2026-10-20
- LATEST = latest_completed_session(NOW)
-+
-+# The app runs on the frozen test clock (clock_support.FROZEN_NOW), never the real date.
-+pytestmark = pytest.mark.usefixtures("frozen_now")
- PRICES = {"AAA": 50.0, "BBB": 100.0, LOCAL_BENCHMARK: 10.0}
- 
- 
-diff --git a/tests/unit/test_risk_charts.py b/tests/unit/test_risk_charts.py
-index 5efa7e3..457096f 100644
---- a/tests/unit/test_risk_charts.py
-+++ b/tests/unit/test_risk_charts.py
-@@ -34,6 +34,9 @@ NOW = datetime(2026, 10, 20, 21, 0, tzinfo=UTC)
- LATEST = latest_completed_session(NOW)
- APPROX = {"rel": 1e-9, "abs": 1e-12}
- 
-+# The app runs on the frozen test clock (clock_support.FROZEN_NOW), never the real date.
-+pytestmark = pytest.mark.usefixtures("frozen_now")
-+
- # Price rules. Let k be a session's distance from LATEST in sessions (0 on LATEST). A ticker closes
- # at its first price when k is even and at its second price when k is odd.
- #
-diff --git a/tests/unit/test_risk_data.py b/tests/unit/test_risk_data.py
-index 8d5eb54..ff9773f 100644
---- a/tests/unit/test_risk_data.py
-+++ b/tests/unit/test_risk_data.py
-@@ -43,6 +43,9 @@ APP_FILE = str(Path(__file__).resolve().parents[2] / "app" / "streamlit_app.py")
- NOW = datetime(2026, 10, 20, 21, 0, tzinfo=UTC)
- LATEST = latest_completed_session(NOW)
- 
-+# The app runs on the frozen test clock (clock_support.FROZEN_NOW), never the real date.
-+pytestmark = pytest.mark.usefixtures("frozen_now")
-+
- 
- def _engine():
-     return create_engine(
-@@ -289,11 +292,12 @@ def test_risk_tab_labels_say_hypothetical_and_positions_and_disclose_exclusions(
-     assert lookback.options == ["1y", "3y", "5y"]
- 
- 
--def test_risk_tab_numbers_equal_the_data_layer(monkeypatch):
-+def test_risk_tab_numbers_equal_the_data_layer(monkeypatch, frozen_now):
-     app = _app_with_sample(monkeypatch)
-     store = app.session_state["holdings_store"]
--    service = _service(SyntheticProvider())
--    view = load_risk(store.list_holdings(), "demo", service, 3, datetime.now(UTC))
-+    now = frozen_now
-+    service = MarketDataService(SyntheticProvider(), PriceCache(_engine()), clock=lambda: now)
-+    view = load_risk(store.list_holdings(), "demo", service, 3, now)
-     shown = {m.label: m.value for m in app.metric}
-     for row in metric_rows(view):
-         assert shown[row.label] == row.portfolio
-@@ -374,10 +378,10 @@ def test_provenance_line_in_local_mode_names_yahoo_and_is_not_labelled_synthetic
-     assert "ynthetic" not in line
- 
- 
--def test_risk_tab_shows_source_synthetic_label_and_fetch_date(monkeypatch):
-+def test_risk_tab_shows_source_synthetic_label_and_fetch_date(monkeypatch, frozen_now):
-     app = _app_with_sample(monkeypatch)
-     captions = [c.value for c in app.tabs[1].caption]
--    today = datetime.now(UTC).date().isoformat()
-+    today = frozen_now.date().isoformat()
-     assert f"Data version {today} · Synthetic demo data" in captions
- 
- 
-diff --git a/tests/unit/test_whatif_data.py b/tests/unit/test_whatif_data.py
-index feff67e..b13c4ba 100644
---- a/tests/unit/test_whatif_data.py
-+++ b/tests/unit/test_whatif_data.py
-@@ -5,6 +5,7 @@ from pathlib import Path
- import pandas as pd
- import pytest
- import streamlit as st
-+from clock_support import FROZEN_NOW
- from sqlalchemy import create_engine
- from sqlalchemy.pool import StaticPool
- from streamlit.testing.v1 import AppTest
-@@ -44,6 +45,9 @@ APP_FILE = str(Path(__file__).resolve().parents[2] / "app" / "streamlit_app.py")
- NOW = datetime(2026, 10, 20, 21, 0, tzinfo=UTC)
- LATEST = latest_completed_session(NOW)
- 
-+# The app runs on the frozen test clock (clock_support.FROZEN_NOW), never the real date.
-+pytestmark = pytest.mark.usefixtures("frozen_now")
-+
- 
- def _engine():
-     return create_engine(
-@@ -463,8 +467,8 @@ class AlternatingProvider:
-         return PriceSeries(ticker=ticker, source="fake", data=frame)
- 
- 
--def _live_clock_service(provider):
--    return MarketDataService(provider, PriceCache(_engine()))
-+def _frozen_clock_service(provider):
-+    return MarketDataService(provider, PriceCache(_engine()), clock=lambda: FROZEN_NOW)
- 
- 
- def _rendered_app(monkeypatch, provider, holdings):
-@@ -472,7 +476,7 @@ def _rendered_app(monkeypatch, provider, holdings):
-     (sell half the first holding, buy IDX.DEMO)."""
-     monkeypatch.setenv("APP_MODE", "demo")
-     monkeypatch.setattr(
--        overview_data, "build_market_service", lambda mode, factory: _live_clock_service(provider)
-+        overview_data, "build_market_service", lambda mode, factory: _frozen_clock_service(provider)
-     )
-     store = SessionHoldingsStore()
-     store.replace_holdings(holdings)
-@@ -510,7 +514,7 @@ def test_a_warning_on_one_side_only_is_scoped_to_that_side():
-     holdings = [Holding(ticker="BOND.DEMO", shares="10")]
-     provider = AlternatingProvider({"BOND.DEMO": 0.0, "IDX.DEMO": 0.01})
-     trade = build_trade("BOND.DEMO", "IDX.DEMO", "fraction", "0.5")
--    view = load_whatif(holdings, "demo", _live_clock_service(provider), trade, 3, NOW)
-+    view = load_whatif(holdings, "demo", _frozen_clock_service(provider), trade, 3, NOW)
- 
-     scoped = {scope for scope, w in scenario_warnings(view) if w.code == "ZERO_VARIANCE"}
-     assert scoped == {"Before"}  # a flat single holding; the mixed portfolio moves
-@@ -550,10 +554,10 @@ def test_has_negative_risk_contribution_reads_either_side():
-     trade = build_trade("EVCO.DEMO", "IDX.DEMO", "fraction", "0.5")
- 
-     assert has_negative_risk_contribution(
--        load_whatif(holdings, "demo", _live_clock_service(hedged), trade, 3, NOW)
-+        load_whatif(holdings, "demo", _frozen_clock_service(hedged), trade, 3, NOW)
-     )
-     assert not has_negative_risk_contribution(
--        load_whatif(holdings, "demo", _live_clock_service(plain), trade, 3, NOW)
-+        load_whatif(holdings, "demo", _frozen_clock_service(plain), trade, 3, NOW)
-     )
- 
- 
-
+(no output)
 
 === git diff of tests/, staged (edits to existing tests) ===
 (no output)
