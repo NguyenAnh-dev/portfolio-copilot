@@ -1,5 +1,6 @@
 import streamlit as st
 
+from components.chat import render_chat
 from components.coverage import render_coverage
 from components.holdings_editor import render_holdings_editor
 from components.overview import render_overview
@@ -51,8 +52,8 @@ def _market_service(app_mode: str):
     return build_market_service(app_mode, _local_engine)
 
 
-overview_tab, risk_tab, coverage_tab, holdings_tab, whatif_tab = st.tabs(
-    ["Overview", "Risk", "Coverage", "Holdings", "What-if"]
+overview_tab, risk_tab, coverage_tab, holdings_tab, whatif_tab, chat_tab = st.tabs(
+    ["Overview", "Risk", "Coverage", "Holdings", "What-if", "Chat"]
 )
 with holdings_tab:
     render_holdings_editor(storage, settings.app_mode, validator)
@@ -64,3 +65,5 @@ with coverage_tab:
     render_coverage(storage, settings.app_mode, _market_service(settings.app_mode))
 with whatif_tab:
     render_whatif(storage, settings.app_mode, _market_service(settings.app_mode), validator)
+with chat_tab:
+    render_chat(storage, settings.app_mode, _market_service(settings.app_mode), validator, settings)

@@ -12,7 +12,7 @@ from copilot.tools import TOOL_NAMES
 
 
 def test_the_prompt_version_is_pinned():
-    assert PROMPT_VERSION == "5.4-v8"
+    assert PROMPT_VERSION == "5.4-v9"
 
 
 def test_the_prompt_is_one_nonempty_constant_string():
@@ -441,6 +441,39 @@ def test_the_final_check_covers_assumptions_evidence_and_degree_wording():
     earlier = "a clarifying question requests only one piece of information"
     assert final.index(earlier) < final.index(added)
     assert final.rstrip().endswith("every statement is referred to and every label exists.")
+
+
+# Task 5.4, prompt 5.4-v9: the Sonnet 5.5 run of 5.4-v8 (case 1) ranked a risk contribution
+# ("also the largest") while citing only some holdings' risk contributions.
+def test_a_rank_word_needs_statements_that_establish_the_rank_inside_the_claims_bullet():
+    claims = _prompt_text().split("- Claims need statements.", 1)[1]
+    bullet = claims.split("- Category choices.", 1)[0]
+    assert (
+        "A rank word about a holding (largest, smallest, highest, lowest, top, dominates) needs "
+        "statements that show the rank. No statement ranks risk contributions: to rank a "
+        "holding's risk contribution, cite the risk contribution statement of every holding in "
+        "the result in that sentence. To rank a weight, cite every holding's weight statement, or "
+        "the largest position weight statement together with that holding's weight statement. "
+        "Without those statements, cite the holding's own statement and leave out the rank word."
+        in bullet
+    )
+
+
+def test_the_examples_show_an_unsupported_ranking_rewritten_without_the_rank_word():
+    section = " ".join(_examples()[0].split())
+    assert "only holdings" not in section
+    assert (
+        '"AAA\'s risk contribution is also the largest [S2]." | "[S2] shows AAA\'s risk '
+        'contribution."' in section
+    )
+
+
+def test_the_final_check_names_rank_words():
+    final = " ".join(SYSTEM_PROMPT.split("## Before you call compose_answer", 1)[1].split())
+    assert (
+        "comparisons cite every supporting statement; rank words cite statements that establish "
+        "the rank; category choices are stated in the first sentence" in final
+    )
 
 
 def test_the_final_check_names_evidence_category_and_one_piece_of_information():

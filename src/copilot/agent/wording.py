@@ -21,6 +21,24 @@ contribution" belongs to S3 and "its weight" to S4. With no boundary in the gap,
 earlier group does not lead, the rule above applies unchanged. A sentence with no label is never
 inspected.
 
+Shared comparison. In a sentence with two or more groups, a final clause with no label that
+compares two measures ("IDX has a weight of [S7] and a risk contribution of [S8], and its risk
+contribution is lower than its weight.") belongs to the whole sentence, not to the last group. It
+starts after the first comma, semicolon, colon or dash following the last group, has exactly one
+comparison connector (than, versus, vs, compared to/with, relative to), and names a measure on
+each side. The sentence must be about one subject in one scenario, so the clause cannot switch to
+another: every statement the sentence cites has the same subject (ticker, ticker pair or the
+portfolio) and the same scenarios, the sentence names no other ticker-like word, and the clause
+has no scenario word (after, before, now, current, saved, hypothetical, what-if, trade, would and
+the like). Each measure the clause names must then be one of the sentence's cited statements. In
+any other case, including every ambiguous one, the clause stays with the last group.
+
+Definitions. The prompt's own definitions of risk contribution ("share of portfolio variance,
+which is not the same as its weight") and of position concentration ("how lopsided the weights
+are") mention weights without claiming anything about a weight. Inside a group that cites the
+measure being defined, the exact definition phrase is skipped by the metric check; the rest of the
+group's text is still checked, and the phrase is not skipped for any other group.
+
 * `CONTRADICTING_DIRECTION`: a group's change statements all move one way and its text uses only
   the opposite direction words (or calls an actual change "unchanged", or gives a direction to a
   zero change). Max drawdown is negative, so its words are read as magnitude: a change from -25%
@@ -112,6 +130,27 @@ _CLAUSE_PUNCTUATION = re.compile(r"[,;:—–]")
 _FINAL_CONJUNCTION = re.compile(
     r"\s+(?:and|but|while|whereas|than|versus|vs|compared\s+(?:to|with)|relative\s+to)\s*$", _I
 )
+_COMPARISON = re.compile(r"\b(?:than|versus|vs|compared\s+(?:to|with)|relative\s+to)\b", _I)
+_TICKER_WORD = re.compile(r"\b[A-Z]{2,}(?:[.\-][A-Z]+)*\b")
+_SCENARIO_WORDS = re.compile(
+    r"\b(?:after|afterwards|before|then|now|current(?:ly)?|today|saved|hypothetical(?:ly)?|"
+    r"what-?if|trades?|reallocation|sales?|sell|sold|buy|bought|would|scenarios?)\b",
+    _I,
+)
+_DEFINITIONS: tuple[tuple[re.Pattern, Callable[[str], bool]], ...] = (
+    (
+        re.compile(
+            r"\bshare of (?:the )?portfolio(?:'s)? variance,? which is not the same as "
+            r"(?:its|the holding's|a holding's) weight\b",
+            _I,
+        ),
+        lambda m: m.startswith("risk_contribution."),
+    ),
+    (
+        re.compile(r"\bhow lopsided (?:the |your |its )?weights are\b", _I),
+        lambda m: m in {"hhi", "effective_positions"},
+    ),
+)
 _ADVICE = re.compile(r"\byou should (?:buy|sell|hold|invest|move|switch|rebalance)\b", _I)
 _CLAUSE_END = re.compile(r"[.,;:!?—–]")
 _REFUSAL = re.compile(
@@ -158,8 +197,57 @@ def _split_gap(gap: str) -> tuple[str, str]:
     return gap[:cut], gap[cut:]
 
 
-def _groups(sentence: str) -> list[tuple[tuple[str, ...], str]]:
-    """(statement ids, attributed text) for each label group in a sentence."""
+def _named_metrics(text: str) -> list[tuple[str, Callable[[str], bool]]]:
+    return [(name, matches) for name, pattern, matches in _METRIC_WORDS if pattern.search(text)]
+
+
+def _subject(statement: RenderedStatement) -> tuple[str, str | None, str]:
+    """(ticker or ticker pair, or "portfolio"; scenarios) that a statement is about."""
+    head, _, rest = statement.metric.partition(".")
+    ticker = rest if rest and head != "trade" else "portfolio"
+    return ticker, statement.from_scenario_id, statement.scenario_id
+
+
+def _one_subject(sentence: str, by_id: dict[str, RenderedStatement]) -> bool:
+    """True when every statement the sentence cites has one subject and one scenario, and the
+    sentence names no ticker-like word other than that subject."""
+    ids = tuple(dict.fromkeys(_LABEL.findall(sentence)))
+    if not ids or any(i not in by_id for i in ids):
+        return False
+    subjects = {_subject(by_id[i]) for i in ids}
+    if len(subjects) != 1:
+        return False
+    ((ticker, _, _),) = subjects
+    allowed = set() if ticker == "portfolio" else set(ticker.split("/"))
+    return set(_TICKER_WORD.findall(sentence)) <= allowed
+
+
+def _comparison_tail(
+    sentence: str, by_id: dict[str, RenderedStatement] | None
+) -> tuple[str, str, str] | None:
+    """(clause, left side, right side) of a shared comparison clause (see the module docstring),
+    or None when the sentence does not end in one."""
+    groups = list(_GROUP.finditer(sentence))
+    if by_id is None or len(groups) < 2 or not _one_subject(sentence, by_id):
+        return None
+    after = sentence[groups[-1].end() :]
+    boundary = _CLAUSE_PUNCTUATION.search(after)
+    if boundary is None:
+        return None
+    clause = after[boundary.end() :]
+    if _SCENARIO_WORDS.search(clause):
+        return None
+    sides = _COMPARISON.split(clause)
+    if len(sides) != 2 or not all(_named_metrics(side) for side in sides):
+        return None
+    return clause, sides[0], sides[1]
+
+
+def _groups(
+    sentence: str, by_id: dict[str, RenderedStatement] | None = None
+) -> list[tuple[tuple[str, ...], str]]:
+    """(statement ids, attributed text) for each label group in a sentence. Given the statements,
+    a shared comparison clause is left out; `_comparison_flags` checks it."""
     entries: list[list] = []  # [ids, text, leads its clause]
     start = 0
     for match in _GROUP.finditer(sentence):
@@ -171,7 +259,11 @@ def _groups(sentence: str) -> list[tuple[tuple[str, ...], str]]:
         entries.append([ids, gap, bool(_REPORTING_VERB.match(sentence[match.end() :]))])
         start = match.end()
     if entries:
-        entries[-1][1] += " " + sentence[start:]
+        rest = sentence[start:]
+        tail = _comparison_tail(sentence, by_id)
+        if tail is not None:
+            rest = rest[: len(rest) - len(tail[0])]
+        entries[-1][1] += " " + rest
     return [(ids, text) for ids, text, _ in entries]
 
 
@@ -212,6 +304,9 @@ def _metric_flags(
     metrics = [by_id[i].metric for i in ids if i in by_id]
     if not metrics:
         return []
+    for pattern, defines in _DEFINITIONS:
+        if any(defines(m) for m in metrics):
+            text = pattern.sub(" ", text)
     return [
         WordingFlag(
             METRIC_WORD_MISMATCH,
@@ -223,6 +318,34 @@ def _metric_flags(
     ]
 
 
+def _comparison_flags(sentence: str, by_id: dict[str, RenderedStatement]) -> list[WordingFlag]:
+    tail = _comparison_tail(sentence, by_id)
+    if tail is None:
+        return []
+    clause, *sides = tail
+    ids = tuple(dict.fromkeys(_LABEL.findall(sentence)))
+    cited = [by_id[i] for i in ids]
+    flags: list[WordingFlag] = []
+    used: list[str] = []
+    for side in sides:
+        for name, matches in _named_metrics(side):
+            found = [s for s in cited if matches(s.metric)]
+            if not found:
+                metrics = ", ".join(s.metric for s in cited)
+                flags.append(
+                    WordingFlag(
+                        METRIC_WORD_MISMATCH,
+                        f"the comparison mentions {name} but the sentence cites {metrics}",
+                        ids,
+                    )
+                )
+            used.extend(s.id for s in found)
+    direction = _direction_flag(tuple(dict.fromkeys(used)), clause, by_id)
+    if direction is not None:
+        flags.append(direction)
+    return flags
+
+
 def lint_wording(
     explanation: str, statements: Sequence[RenderedStatement]
 ) -> tuple[WordingFlag, ...]:
@@ -230,11 +353,12 @@ def lint_wording(
     by_id = {s.id: s for s in statements}
     flags: list[WordingFlag] = []
     for sentence in _SENTENCE.split(explanation):
-        for ids, text in _groups(sentence):
+        for ids, text in _groups(sentence, by_id):
             flag = _direction_flag(ids, text, by_id)
             if flag is not None:
                 flags.append(flag)
             flags.extend(_metric_flags(ids, text, by_id))
+        flags.extend(_comparison_flags(sentence, by_id))
     for match in _ADVICE.finditer(explanation):
         if not _refuses_before(explanation, match.start()):
             flags.append(WordingFlag(UNSUPPORTED_CLAIM, f"unsupported claim: {match.group(0)!r}"))

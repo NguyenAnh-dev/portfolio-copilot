@@ -1282,3 +1282,43 @@ def test_a_prompt_example_with_a_degree_word_would_be_hinted():
         broken = risk.replace("is higher than", f"is {word} higher than", 1)
         assert broken != risk
         assert pc.quantity_hint(_turn(broken, statements=EXAMPLE_RISK_STATEMENTS)) is False, word
+
+
+# Prompt 5.4-v9 ranking row (Task 5.4). The rewrite drops the unsupported rank word; the runner's
+# ranking hint still catches an unsupported rank, and the wording lint does not judge rankings.
+def test_the_ranking_rewrite_row_passes_the_lint_and_raises_no_hint():
+    examples = SYSTEM_PROMPT.split("## Examples", 1)[1].split("## When to ask", 1)[0]
+    section = " ".join(examples.split())
+    rewrite = "[S2] shows AAA's risk contribution."
+    assert f'"AAA\'s risk contribution is also the largest [S2]." | "{rewrite}"' in section
+    statement = EXAMPLE_RISK_STATEMENTS[1]
+    assert wording.lint_wording(rewrite, [statement]) == ()
+    assert pc.evidence_problems(_turn(rewrite, statements=[statement])) == []
+
+
+@pytest.mark.parametrize(
+    "sentence, statement",
+    [
+        ("AAA's risk contribution is also the largest [S2].", EXAMPLE_RISK_STATEMENTS[1]),
+        ("AAA is the largest position by weight [S1].", EXAMPLE_RISK_STATEMENTS[0]),
+    ],
+)
+def test_an_unsupported_ranking_is_still_hinted_and_not_a_lint_flag(sentence, statement):
+    kinds = problem_kinds(sentence, statement)
+    assert "ranking needs human assessment" in kinds
+    assert wording.lint_wording(sentence, [statement]) == ()
+
+
+def test_the_saved_sonnet_case_1_ranking_sentence_is_still_hinted():
+    # claude-sonnet-5-5, prompt 5.4-v8, attempt2 (synthetic demo data): only three of the five
+    # holdings' risk contributions were cited, so "also the largest" is not established.
+    sentence = (
+        "EVCO.DEMO is the largest position by weight [S3], and its risk contribution, its share of "
+        "portfolio variance, is also the largest [S4]."
+    )
+    statements = [
+        grounded("S3", "weight.EVCO.DEMO", 0.593, text="EVCO.DEMO weight"),
+        grounded("S4", "risk_contribution.EVCO.DEMO", 0.891, text="EVCO.DEMO risk contribution"),
+    ]
+    assert "ranking needs human assessment" in problem_kinds(sentence, *statements)
+    assert wording.lint_wording(sentence, statements) == ()

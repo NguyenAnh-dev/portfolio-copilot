@@ -741,12 +741,12 @@ Any material departure from this plan gets explained before it's made.
   - [x] 5.1
   - [x] 5.2
   - [x] 5.3
-  - [ ] 5.4
+  - [x] 5.4 (accepted with a documented prompt-quality limitation; see the Task 5.4 deferred items)
   - [ ] 5.5
 - [ ] M6: 6.1 · 6.2
 - [ ] M7: 7.1 · 7.2 · 7.3
 
-**Current task:** 5.3 review passed · **Next:** 5.4
+**Current task:** 5.4 accepted with a documented prompt-quality limitation · **Next:** 5.5
 
 ### Deferred items (noted during Task 1.2 planning)
 
@@ -755,6 +755,12 @@ These are pointers for later tasks. They do not change the scope of any task abo
 - **Task 1.3:** Extract the shared holdings-repository interface (a `Protocol`) once `SessionHoldingsStore` exists. Task 1.2 builds the concrete SQLite `HoldingsRepository` only, so the interface is shaped by two real implementations.
 - **Task 2.4:** Add the `PriceSeries`, `PriceBar` and `SecurityInfo` tables with the versioned cache. Task 1.2's schema covers only `portfolios` and `holdings`.
 - **Decided (user, during Task 1.2 review):** `Holding` uses `validate_assignment=True`, so assignment after construction is validated. `frozen=True` was not chosen. `model_copy(update=...)` and `model_construct()` still skip validation, so storage layers keep re-validating before they write.
+
+### Deferred items (noted at Task 5.4 acceptance)
+
+- **Accepted limitation:** Task 5.4 was accepted by the user on prompt 5.4-v9 without all five manual questions passing. The retained evidence, `prompt_check_report_v9_sonnet-5-5_attempt1.md` (claude-sonnet-5-5, one sample per case), records 3 passed / 1 failed / 1 pending at run time and 4 passed / 1 failed after human assessment. Case 1 ("Why is my portfolio so risky?") fails on the uncited claim "The main driver in the data is EVCO.DEMO."
+- **Follow-up (prompt quality):** stop unsupported introductory, ranking and causal claims ("the main driver", "the primary driver", "the biggest contributor", "what drives the risk") that sit in a sentence with no label. The wording lint inspects only labeled sentences, and the runner's evidence hints did not catch this example ("driver" is neither a ranking nor an inference word there). A 5.4-v10 wording was drafted and not applied.
+- **Model:** Claude Haiku 4.5 remains the default model. The Sonnet 5.5 comparison results do not establish that the default model passes; Haiku was last checked on prompt 5.4-v8 (4 passed, 1 failed: case 1).
 
 ---
 

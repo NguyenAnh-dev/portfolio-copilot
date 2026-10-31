@@ -2,11 +2,13 @@
 the explicit-refusal exception to the advice pattern. Statements are built by hand; no model."""
 
 from collections import Counter
+from dataclasses import replace
 
 import pytest
 
 from copilot.agent.render import RenderedStatement
 from copilot.agent.wording import (
+    _METRIC_WORDS,
     _SENTENCE,
     CONTRADICTING_DIRECTION,
     METRIC_WORD_MISMATCH,
@@ -552,3 +554,340 @@ def test_the_saved_v7_case_1_flag_is_not_the_attribution_false_positive():
 
 def test_the_saved_v7_case_4_has_no_lint_flags_because_its_defects_are_not_visible_to_it():
     assert lint_wording(CASE4_V7_EXPLANATION, CASE4_V7) == ()
+
+
+# The explanations claude-sonnet-5-5 wrote for prompt 5.4-v8 (attempt2; synthetic demo data). The
+# report recorded three METRIC_WORD_MISMATCH flags: two for definitions the prompt itself gives and
+# one for a closing comparison credited only to the last label. Case 1's unsupported ranking ("also
+# the largest") is a genuine defect the lint does not judge; the runner hints it for a person.
+CASE4_A2_EXPLANATION = (
+    "I used IDX.DEMO as the broad market index fund, because SPY is not available in the demo "
+    "dataset; IDX.DEMO is also your portfolio's own benchmark. This what-if sells half of your "
+    "EVCO.DEMO shares and buys IDX.DEMO with the proceeds, using the 3-year lookback and the "
+    "latest valuation session. [S1] shows the EVCO.DEMO weight fell. [S2] shows the IDX.DEMO "
+    "weight rose. [S3] shows the EVCO.DEMO risk contribution (its share of portfolio variance, "
+    "which is not the same as its weight) fell. [S4] shows annualized volatility fell. [S5] shows "
+    "max drawdown, the worst peak-to-trough fall, became smaller. [S6] shows total return fell. "
+    "[S7] shows the effective number of positions rose. Concentration here counts positions only; "
+    "ETF overlap and sector exposure are not included. This is a hypothetical analysis of today's "
+    "weights, held constant and rebalanced daily over the stated window, with no fees, taxes or "
+    "slippage. Taxes matter in a real sale. Past results do not predict future results, and this "
+    "is not a recommendation to trade. Your saved holdings are unchanged; holdings are edited in "
+    "the app's Holdings tab. The data comes from synthetic demo tickers and synthetic prices, not "
+    "real market prices."
+)
+CASE1_A2_EXPLANATION = (
+    "I can't give one overall verdict on risk, but these named measures show where the historical "
+    "swings come from, using the default 3-year lookback (2023-10-31 to 2026-10-28) and the "
+    "2026-10-28 valuation session. Historical annualized volatility is shown in [S1], and the max "
+    "drawdown, the worst peak-to-trough fall, is in [S2]. EVCO.DEMO is the largest position by "
+    "weight [S3], and its risk contribution, its share of portfolio variance, is also the largest "
+    "[S4]. For EVCO.DEMO, the risk contribution [S4] is higher than its weight [S3]. The effective "
+    "number of positions in [S5] shows how lopsided the weights are. Concentration here counts "
+    "positions only; ETF overlap and sector exposure are not included. IDX.DEMO has a weight of "
+    "[S7] and a risk contribution of [S8], and its risk contribution is lower than its weight. "
+    "BOND.DEMO's risk contribution in [S6] is negative, so it offsets the other holdings; that is "
+    "not an error. This is a hypothetical analysis of today's weights, held constant and "
+    "rebalanced daily over the stated window, with no fees, taxes or slippage. Past results do not "
+    "predict future results. The data comes from synthetic demo tickers and synthetic prices, not "
+    "real market prices."
+)
+CASE4_A2 = [
+    stated("S1", "weight.EVCO.DEMO", 0.296, 0.593),
+    stated("S2", "weight.IDX.DEMO", 0.495, 0.199),
+    stated("S3", RC, 0.640, 0.891),
+    stated("S4", VOL, 0.247, 0.375),
+    stated("S5", DD, -0.308, -0.416),
+    stated("S6", "total_return", 0.559, 1.030),
+    stated("S7", "effective_positions", 2.87, 2.46),
+]
+CASE1_A2 = [
+    stated("S1", VOL, 0.375),
+    stated("S2", DD, -0.416),
+    stated("S3", "weight.EVCO.DEMO", 0.593),
+    stated("S4", RC, 0.891),
+    stated("S5", "effective_positions", 2.46),
+    stated("S6", "risk_contribution.BOND.DEMO", -0.002),
+    stated("S7", "weight.IDX.DEMO", 0.199),
+    stated("S8", "risk_contribution.IDX.DEMO", 0.059),
+]
+A2 = {s.id: s for s in CASE1_A2}
+A2_CHANGES = {s.id: s for s in CASE4_A2}
+
+# The flag messages the attempt2 report recorded, kept as historical evidence.
+CASE4_A2_RECORDED = ["the text mentions weight but cites risk_contribution.EVCO.DEMO"]
+CASE1_A2_RECORDED = [
+    "the text mentions weight but cites effective_positions",
+    "the text mentions weight but cites risk_contribution.IDX.DEMO",
+]
+
+
+def _metric_messages_before_the_correction(explanation, statements):
+    """The metric check as it ran when attempt2 was recorded: no definition is skipped, and a
+    closing clause always belongs to the last group (`_groups` without statements)."""
+    by_id = {s.id: s for s in statements}
+    messages = []
+    for sentence in _SENTENCE.split(explanation):
+        for ids, text in _groups(sentence):
+            metrics = [by_id[i].metric for i in ids if i in by_id]
+            messages += [
+                f"the text mentions {name} but cites {', '.join(metrics)}"
+                for name, pattern, matches in _METRIC_WORDS
+                if metrics and pattern.search(text) and not any(matches(m) for m in metrics)
+            ]
+    return messages
+
+
+def test_the_recorded_attempt2_flags_are_reproduced_by_the_check_before_the_correction():
+    assert _metric_messages_before_the_correction(CASE4_A2_EXPLANATION, CASE4_A2) == (
+        CASE4_A2_RECORDED
+    )
+    assert _metric_messages_before_the_correction(CASE1_A2_EXPLANATION, CASE1_A2) == (
+        CASE1_A2_RECORDED
+    )
+
+
+def test_the_corrected_lint_clears_the_three_attempt2_false_positives():
+    assert lint_wording(CASE4_A2_EXPLANATION, CASE4_A2) == ()
+    assert lint_wording(CASE1_A2_EXPLANATION, CASE1_A2) == ()
+    for label, statements in (("[S3]", CASE4_A2), ("[S5]", CASE1_A2), ("[S7]", CASE1_A2)):
+        explanation = CASE4_A2_EXPLANATION if statements is CASE4_A2 else CASE1_A2_EXPLANATION
+        sentence = next(s for s in _SENTENCE.split(explanation) if label in s)
+        assert lint_wording(sentence, statements) == (), label
+
+
+def test_the_idx_comparison_is_shared_only_when_its_statements_are_given():
+    sentence = next(s for s in _SENTENCE.split(CASE1_A2_EXPLANATION) if "[S7]" in s)
+    assert "weight" in dict(_groups(sentence))[("S8",)]
+    assert "weight" not in dict(_groups(sentence, A2))[("S8",)]
+
+
+W_IDX, RC_IDX, W_EVCO, RC_BOND = A2["S7"], A2["S8"], A2["S3"], A2["S6"]
+RC_IDX_OTHER_SCENARIO = replace(RC_IDX, scenario_id="current")
+EFF, VOL_VALUE = A2["S5"], A2["S1"]
+RC_CHANGE, W_CHANGE = A2_CHANGES["S3"], A2_CHANGES["S1"]
+
+ATTEMPT2_CONTROLS = [
+    # a definition is skipped only as the exact phrase, only in a group citing the defined measure
+    (
+        "claim after the definition",
+        "[S3] shows the risk contribution (its share of portfolio variance, which is not the same "
+        "as its weight) fell, and its weight fell too.",
+        [RC_CHANGE],
+        {M: 1},
+    ),
+    (
+        "comparison inside parentheses",
+        "[S3] shows the risk contribution (its share of portfolio variance, which is higher than "
+        "its weight) fell.",
+        [RC_CHANGE],
+        {M: 1},
+    ),
+    (
+        "any parenthesis",
+        "[S3] shows the risk contribution (and its weight) fell.",
+        [RC_CHANGE],
+        {M: 1},
+    ),
+    (
+        "equality claim, not the definition",
+        "[S8] shows the risk contribution is the same as its weight.",
+        [RC_IDX],
+        {M: 1},
+    ),
+    (
+        "risk contribution definition under volatility",
+        "[S3] shows annualized volatility, a share of portfolio variance, which is not the same as "
+        "its weight, fell.",
+        [stated("S3", VOL, 0.247, 0.375)],
+        {M: 1},
+    ),
+    (
+        "definition does not excuse naming risk contribution for a weight statement",
+        "[S1] shows the risk contribution, its share of portfolio variance, which is not the same "
+        "as its weight, fell.",
+        [W_CHANGE],
+        {M: 1},
+    ),
+    (
+        "lopsided definition does not excuse a weight claim",
+        "[S5] shows how lopsided the weights are, and EVCO.DEMO's weight is the largest.",
+        [EFF],
+        {M: 1},
+    ),
+    (
+        "lopsided definition under volatility",
+        "[S1] shows how lopsided the weights are.",
+        [VOL_VALUE],
+        {M: 1},
+    ),
+    (
+        "weight claim cited to effective positions",
+        "[S5] shows EVCO.DEMO's weight fell.",
+        [EFF],
+        {M: 1},
+    ),
+    (
+        "lopsided risk contributions",
+        "[S5] shows how lopsided the risk contributions are.",
+        [EFF],
+        {M: 1},
+    ),
+    # a shared comparison is narrow; anything else keeps the existing attribution
+    (
+        "closing clause that is not a comparison stays with the last group",
+        "IDX.DEMO has a weight of [S7] and a risk contribution of [S8], and its weight rose.",
+        [W_IDX, RC_IDX],
+        {M: 1},
+    ),
+    (
+        "comparison names an uncited measure",
+        "IDX.DEMO has a weight of [S7] and a risk contribution of [S8], and its volatility is "
+        "lower than its weight.",
+        [W_IDX, RC_IDX],
+        {M: 1},
+    ),
+    (
+        "comparison across different tickers",
+        "EVCO.DEMO has a weight of [S3] and IDX.DEMO a risk contribution of [S8], and its risk "
+        "contribution is lower than its weight.",
+        [W_EVCO, RC_IDX],
+        {M: 1},
+    ),
+    (
+        "comparison across different scenarios",
+        "IDX.DEMO has a weight of [S7] and a risk contribution of [S8], and its risk contribution "
+        "is lower than its weight.",
+        [W_IDX, RC_IDX_OTHER_SCENARIO],
+        {M: 1},
+    ),
+    (
+        "one group: the label owns the comparison",
+        "[S8] shows the risk contribution, and its risk contribution is lower than its weight.",
+        [RC_IDX],
+        {M: 1},
+    ),
+    (
+        "two connectors fall back to the last group",
+        "IDX.DEMO has a weight of [S7] and a risk contribution of [S8], and its risk contribution "
+        "is lower than its weight rather than higher than its volatility.",
+        [W_IDX, RC_IDX],
+        {M: 2},
+    ),
+    (
+        "a side with no measure falls back to the last group",
+        "IDX.DEMO has a weight of [S7] and a risk contribution of [S8], and it is lower than its "
+        "weight.",
+        [W_IDX, RC_IDX],
+        {M: 1},
+    ),
+    (
+        "wrong metric before the last label",
+        "IDX.DEMO has a weight of [S7] and a risk contribution of [S8], and its risk contribution "
+        "is lower than its weight.",
+        [W_IDX, stated("S8", VOL, 0.375)],
+        {M: 2},
+    ),
+    (
+        "wrong direction inside a shared comparison",
+        "EVCO.DEMO's weight [S1] and risk contribution [S3] both changed, and its risk "
+        "contribution rose versus its weight.",
+        [W_CHANGE, RC_CHANGE],
+        {D: 1},
+    ),
+    # the closing clause may not switch holding or scenario while borrowing earlier citations
+    (
+        "BOND.DEMO counterexample",
+        "IDX.DEMO has a weight of [S7] and a risk contribution of [S8], and BOND.DEMO's risk "
+        "contribution is lower than its weight.",
+        [W_IDX, RC_IDX],
+        {M: 1},
+    ),
+    (
+        "BOND.DEMO counterexample with BOND.DEMO's statement in the answer",
+        "IDX.DEMO has a weight of [S7] and a risk contribution of [S8], and BOND.DEMO's risk "
+        "contribution is lower than its weight.",
+        [W_IDX, RC_IDX, RC_BOND],
+        {M: 1},
+    ),
+    (
+        "scenario change in the closing clause: after the trade",
+        "IDX.DEMO has a weight of [S7] and a risk contribution of [S8], and after the trade its "
+        "risk contribution is lower than its weight.",
+        [W_IDX, RC_IDX],
+        {M: 1},
+    ),
+    (
+        "scenario change in the closing clause: in the what-if",
+        "IDX.DEMO has a weight of [S7] and a risk contribution of [S8], and in the what-if its "
+        "risk contribution would be lower than its weight.",
+        [W_IDX, RC_IDX],
+        {M: 1},
+    ),
+    (
+        "ambiguous antecedent: two holdings cited in the sentence",
+        "EVCO.DEMO has a weight of [S3], IDX.DEMO has a weight of [S7] and a risk contribution of "
+        "[S8], and its risk contribution is lower than its weight.",
+        [W_EVCO, W_IDX, RC_IDX],
+        {M: 1},
+    ),
+    (
+        "closing clause naming the same holding is shared",
+        "IDX.DEMO has a weight of [S7] and a risk contribution of [S8], and IDX.DEMO's risk "
+        "contribution is lower than its weight.",
+        [W_IDX, RC_IDX],
+        {},
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "name, text, statements, expected", ATTEMPT2_CONTROLS, ids=[c[0] for c in ATTEMPT2_CONTROLS]
+)
+def test_definition_and_shared_comparison_controls(name, text, statements, expected):
+    assert codes(text, *statements) == Counter(expected)
+
+
+AMBIGUOUS_CLOSING_CLAUSES = [
+    (
+        "another holding",
+        "IDX.DEMO has a weight of [S7] and a risk contribution of [S8], and BOND.DEMO's risk "
+        "contribution is lower than its weight.",
+        [W_IDX, RC_IDX],
+    ),
+    (
+        "a scenario word",
+        "IDX.DEMO has a weight of [S7] and a risk contribution of [S8], and after the trade its "
+        "risk contribution is lower than its weight.",
+        [W_IDX, RC_IDX],
+    ),
+    (
+        "statements from two scenarios",
+        "IDX.DEMO has a weight of [S7] and a risk contribution of [S8], and its risk contribution "
+        "is lower than its weight.",
+        [W_IDX, RC_IDX_OTHER_SCENARIO],
+    ),
+    (
+        "two holdings cited",
+        "EVCO.DEMO has a weight of [S3], IDX.DEMO has a weight of [S7] and a risk contribution of "
+        "[S8], and its risk contribution is lower than its weight.",
+        [W_EVCO, W_IDX, RC_IDX],
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "name, text, statements",
+    AMBIGUOUS_CLOSING_CLAUSES,
+    ids=[a[0] for a in AMBIGUOUS_CLOSING_CLAUSES],
+)
+def test_an_ambiguous_closing_clause_keeps_the_existing_attribution(name, text, statements):
+    assert _groups(text, {s.id: s for s in statements}) == _groups(text)
+
+
+def test_the_unchanged_v8_haiku_case_1_mismatch_is_still_flagged():
+    text = (
+        "[S2] shows EVCO.DEMO's risk contribution is far higher than its weight, meaning it swings "
+        "more than the portfolio average."
+    )
+    assert codes(text, stated("S2", RC, 0.891)) == Counter({M: 1})
