@@ -12,6 +12,7 @@ statements use. A value the engine could not compute is `null` in the result and
 holdings' is left out and counted, so a table never shows figures for holdings that were edited.
 """
 
+import html
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -33,7 +34,7 @@ from copilot.market_data.service import MarketDataService
 from copilot.tools import ToolDeps, ToolRegistry, ToolResult
 from copilot.validation import TickerValidator
 from overview_data import benchmark_for_mode
-from risk_data import NOT_AVAILABLE
+from risk_data import CONCENTRATION_NOTE, NEGATIVE_RC_NOTE, NOT_AVAILABLE
 
 SIMULATE_TOOL = "simulate_reallocation"
 
@@ -58,6 +59,15 @@ STALE_TABLES_NOTE = (
     "{n} earlier scenario result(s) are not shown because they were computed on holdings that "
     "have since changed."
 )
+
+HOLDINGS_CHANGED_NOTE = (
+    "Note from the app: the user's saved holdings changed since earlier answers in this "
+    "conversation. Figures in earlier messages and tool results describe the previous holdings "
+    "and are stale. Call the tools again on the current holdings before citing any figure."
+)
+
+_CONCENTRATION_METRICS = frozenset({"largest_weight", "top3_weight", "hhi", "effective_positions"})
+_CONCENTRATION_PREFIXES = ("weight.", "risk_contribution.")
 
 _EXACT = Context(prec=2000, rounding=ROUND_HALF_EVEN)
 
@@ -90,6 +100,7 @@ class ChatEntry:
     base_portfolio_hash: str  # the saved holdings this answer was computed on
     tables: tuple[ReallocationTable, ...]
     stale_tables: int  # reallocation results left out because their holdings had changed
+    number: int = 1  # 1-based position in the conversation; makes citation targets unique
 
 
 @dataclass
@@ -142,16 +153,19 @@ def ask(
     """Answer one question on the current saved holdings and record it in the conversation."""
     current_hash = base_portfolio_hash(storage.list_holdings())
     messages = _with_question(conversation.history, question)
+    system = SYSTEM_PROMPT
+    if any_stale(conversation, current_hash):
+        system = f"{SYSTEM_PROMPT}\n\n{HOLDINGS_CHANGED_NOTE}"
     turn = answer(
         messages,
         current_hash,
         client=client,
         registry=conversation.registry,
         settings=settings,
-        system=SYSTEM_PROMPT,
+        system=system,
     )
     tables, stale = reallocation_tables(turn.tool_calls, current_hash)
-    entry = ChatEntry(question, turn, current_hash, tables, stale)
+    entry = ChatEntry(question, turn, current_hash, tables, stale, len(conversation.entries) + 1)
     conversation.history = [*messages, *turn.messages]
     conversation.entries.append(entry)
     return entry
@@ -306,7 +320,48 @@ def markdown_safe(text: str) -> str:
     return text.replace("$", "\\$")
 
 
-def explanation_markdown(explanation: str) -> str:
-    """The model's explanation with its [S#] labels emphasized so they stand out against the
-    statement ids shown above it."""
-    return re.sub(r"\[(S\d+)\]", r"**[\1]**", markdown_safe(explanation))
+def statement_anchor(entry_number: int, statement_id: str) -> str:
+    """The link target of one statement. Statement ids restart at S1 in every answer, so the
+    target carries the answer's number."""
+    return f"chat-{entry_number}-{statement_id.lower()}"
+
+
+def statement_markdown(statement, entry_number: int) -> str:
+    """One statement line with its link target. The only raw HTML is the app-built anchor; the
+    statement text is HTML-escaped first."""
+    anchor = statement_anchor(entry_number, statement.id)
+    body = markdown_safe(html.escape(statement.text, quote=False))
+    return f'<span id="{anchor}"></span>**{statement.id}** · {body}'
+
+
+def explanation_markdown(explanation: str, entry_number: int) -> str:
+    """The model's explanation with each [S#] label linked to that answer's own statement. The
+    text is rendered as plain markdown (no raw HTML)."""
+    return re.sub(
+        r"\[(S\d+)\]",
+        lambda m: f"**[{m[1]}](#{statement_anchor(entry_number, m[1])})**",
+        markdown_safe(explanation),
+    )
+
+
+def disclosures(entry: ChatEntry) -> tuple[str, ...]:
+    """The position-concentration and negative-risk-contribution notes for what this answer
+    shows: its statements (or fallback results table) and before/after tables. They depend on the
+    displayed figures only, never on the explanation."""
+    turn = entry.turn
+    shown = turn.statements if turn.verified else turn.results_table
+    concentration = bool(entry.tables) or any(
+        s.metric in _CONCENTRATION_METRICS or s.metric.startswith(_CONCENTRATION_PREFIXES)
+        for s in shown
+    )
+    negative = any(
+        s.metric.startswith("risk_contribution.")
+        and any(v is not None and v < 0 for v in (s.value, s.from_value))
+        for s in shown
+    )
+    notes = []
+    if concentration:
+        notes.append(CONCENTRATION_NOTE)
+    if negative:
+        notes.append(NEGATIVE_RC_NOTE)
+    return tuple(notes)

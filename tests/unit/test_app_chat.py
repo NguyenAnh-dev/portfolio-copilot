@@ -14,6 +14,7 @@ from chat_data import COMPARE_COLUMNS, STALE_NOTICE
 from copilot.agent.loop import COMPOSE_ANSWER, VERIFICATION_FALLBACK
 from copilot.config import MissingApiKeyError
 from copilot.domain import Holding
+from risk_data import CONCENTRATION_NOTE
 
 APP_FILE = str(Path(__file__).resolve().parents[2] / "app" / "streamlit_app.py")
 CHAT_TAB = 5
@@ -93,9 +94,11 @@ def test_a_what_if_question_renders_statements_then_explanation_then_the_table(
 
     texts = _chat_text(chat_app)
     heading_statements = texts.index("**Verified statements**")
-    statement_index = next(i for i, t in enumerate(texts) if t.startswith("**S1** · "))
+    statement_index = next(
+        i for i, t in enumerate(texts) if t.startswith('<span id="chat-1-s1"></span>**S1** · ')
+    )
     heading_explanation = next(i for i, t in enumerate(texts) if t.startswith("**Explanation"))
-    explanation_index = texts.index("Mainly **[S1]**.")
+    explanation_index = texts.index("Mainly **[S1](#chat-1-s1)**.")
     assert heading_statements < statement_index < heading_explanation < explanation_index
 
     tab = chat_app.tabs[CHAT_TAB]
@@ -155,3 +158,37 @@ def test_the_api_key_is_never_shown(chat_app, monkeypatch):
     shown = [m.value for m in tab.markdown] + [c.value for c in tab.caption]
     shown += [w.value for w in tab.warning] + [i.value for i in tab.info]
     assert not any(SENTINEL_KEY in value for value in shown)
+
+
+def test_two_answers_use_separate_citation_targets(chat_app, monkeypatch):
+    _use_client(monkeypatch, [*_answer_script("toolu_s"), *_answer_script("toolu_s2")])
+    chat_app.run()
+    _ask(chat_app, "First?")
+    _ask(chat_app, "Second?")
+    texts = _chat_text(chat_app)
+    for number in (1, 2):
+        assert f"Mainly **[S1](#chat-{number}-s1)**." in texts
+        assert sum(t.startswith(f'<span id="chat-{number}-s1"></span>') for t in texts) == 1
+
+
+def test_the_concentration_note_shows_with_a_fallback_table_and_without_citations(
+    chat_app, monkeypatch
+):
+    plain = message(text("It would lower risk."))
+    _use_client(
+        monkeypatch, [message(use("toolu_s", "simulate_reallocation", SIMULATE)), plain, plain]
+    )
+    chat_app.run()
+    _ask(chat_app, "What if I sell half of EVCO?")
+    captions = [c.value for c in chat_app.tabs[CHAT_TAB].caption]
+    assert captions.count(CONCENTRATION_NOTE) == 1
+
+
+def test_the_concentration_note_shows_on_a_verified_answer_citing_no_concentration_figure(
+    chat_app, monkeypatch
+):
+    _use_client(monkeypatch, _answer_script())
+    chat_app.run()
+    _ask(chat_app, "What if I sell half of EVCO?")
+    captions = [c.value for c in chat_app.tabs[CHAT_TAB].caption]
+    assert captions.count(CONCENTRATION_NOTE) == 1  # from the before/after table

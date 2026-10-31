@@ -10,15 +10,22 @@ from tools_support import TOOLS_NOW, make_service
 
 import chat_data
 from chat_data import (
+    HOLDINGS_CHANGED_NOTE,
+    ChatEntry,
     any_stale,
     ask,
+    disclosures,
     explanation_markdown,
     is_stale,
     markdown_safe,
     new_conversation,
     reallocation_tables,
+    statement_anchor,
+    statement_markdown,
 )
-from copilot.agent.loop import COMPOSE_ANSWER, ToolCall
+from copilot.agent.loop import ANSWERED, COMPOSE_ANSWER, VERIFICATION_FAILED, AgentTurn, ToolCall
+from copilot.agent.prompts import SYSTEM_PROMPT
+from copilot.agent.render import RenderedStatement
 from copilot.config import Settings
 from copilot.db.session_store import SessionHoldingsStore
 from copilot.domain import Holding
@@ -29,6 +36,7 @@ from copilot.tools.envelope import ScenarioInfo, ToolResult
 from copilot.tools.field_metadata import FieldCollector
 from copilot.tools.handlers import CURRENT_LABEL, REALLOCATION_LABEL
 from copilot.validation import DemoTickerValidator
+from risk_data import CONCENTRATION_NOTE, NEGATIVE_RC_NOTE
 
 RISK_BASIS = "risk window 2023-10-02 – 2026-10-20 (750 daily returns)"
 PERF_BASIS = "performance window 2023-09-29 – 2026-10-20 (751 sessions)"
@@ -222,7 +230,9 @@ def test_the_trade_line_is_built_from_the_results_trade_fields():
 
 def test_dollar_signs_are_escaped_and_statement_labels_emphasized():
     assert markdown_safe("a $1 and $2") == "a \\$1 and \\$2"
-    assert explanation_markdown("Lower [S1], less [S12].") == "Lower **[S1]**, less **[S12]**."
+    assert explanation_markdown("Lower [S1], less [S12].", 3) == (
+        "Lower **[S1](#chat-3-s1)**, less **[S12](#chat-3-s12)**."
+    )
 
 
 # --- the conversation, with the real tools on synthetic prices and a scripted model ------------
@@ -434,3 +444,145 @@ def test_asking_never_changes_saved_holdings(concentrated_holdings):
 
 def test_module_has_no_streamlit_import():
     assert "streamlit" not in vars(chat_data)
+
+
+# --- citation links: one target per statement per answer --------------------------------------
+
+
+def rendered(statement_id, metric, value, text="text", from_value=None):
+    return RenderedStatement(
+        id=statement_id,
+        kind="value" if from_value is None else "change",
+        metric=metric,
+        unit="pct",
+        window_kind="valuation",
+        tool_call_id="t1",
+        context_id="c",
+        scenario_id="current",
+        value=value,
+        text=text,
+        from_value=from_value,
+    )
+
+
+def test_the_same_statement_id_gets_a_different_target_in_each_answer():
+    assert statement_anchor(1, "S1") != statement_anchor(2, "S1")
+    one = statement_markdown(rendered("S1", "weight.A", 0.1), 1)
+    two = statement_markdown(rendered("S1", "weight.A", 0.1), 2)
+    assert f'<span id="{statement_anchor(1, "S1")}"></span>' in one
+    assert f'<span id="{statement_anchor(2, "S1")}"></span>' in two
+    first = explanation_markdown("See [S1].", 1)
+    second = explanation_markdown("See [S1].", 2)
+    assert f"(#{statement_anchor(1, 'S1')})" in first
+    assert f"(#{statement_anchor(2, 'S1')})" in second
+    assert first != second
+
+
+def test_statement_text_is_html_escaped_so_only_the_anchor_is_markup():
+    line = statement_markdown(rendered("S1", "weight.A", 0.1, text="<b>x</b> & $5"), 1)
+    assert "<b>" not in line
+    assert "&lt;b&gt;x&lt;/b&gt; &amp; \\$5" in line
+    assert line.count("<") == 2  # the anchor's opening tag and its closing tag only
+
+
+# --- the holdings-change system note ---------------------------------------------------------
+
+
+def edit_first_holding(store, shares="201"):
+    edited = store.list_holdings()[0]
+    store.update_holding(Holding(id=edited.id, ticker=edited.ticker, shares=shares))
+
+
+def compose_script(call_id):
+    return [
+        message(use(call_id, "simulate_reallocation", SIMULATE)),
+        message(
+            use(
+                "c" + call_id,
+                COMPOSE_ANSWER,
+                compose_value(call_id, "before.max_drawdown", "max_drawdown"),
+            )
+        ),
+    ]
+
+
+def test_the_system_note_is_sent_only_after_holdings_change_and_while_old_results_remain(
+    concentrated_holdings,
+):
+    store = make_store(concentrated_holdings)
+    conversation = conversation_for(store)
+    first = FakeClient(compose_script("toolu_1"))
+    ask(conversation, "First?", store, client=first, settings=SETTINGS)
+    assert [r["system"] for r in first.messages.requests] == [SYSTEM_PROMPT] * 2
+
+    unchanged = FakeClient(compose_script("toolu_2"))
+    ask(conversation, "Second, same holdings?", store, client=unchanged, settings=SETTINGS)
+    assert all(r["system"] == SYSTEM_PROMPT for r in unchanged.messages.requests)
+
+    edit_first_holding(store)
+    after_edit = FakeClient(compose_script("toolu_3"))
+    ask(conversation, "Third, after an edit?", store, client=after_edit, settings=SETTINGS)
+    expected = f"{SYSTEM_PROMPT}\n\n{HOLDINGS_CHANGED_NOTE}"
+    assert [r["system"] for r in after_edit.messages.requests] == [expected] * 2
+
+    # the earlier results are still in the history, so the note keeps being sent
+    later = FakeClient(compose_script("toolu_4"))
+    ask(conversation, "Fourth?", store, client=later, settings=SETTINGS)
+    assert all(r["system"] == expected for r in later.messages.requests)
+
+
+def test_the_system_note_contains_no_figures_and_tells_the_model_to_rerun_tools():
+    assert "stale" in HOLDINGS_CHANGED_NOTE and "Call the tools again" in HOLDINGS_CHANGED_NOTE
+    assert not any(ch.isdigit() for ch in HOLDINGS_CHANGED_NOTE)
+
+
+# --- disclosures follow the displayed figures, not the explanation ------------------------------
+
+
+def entry_with(*, verified=True, statements=(), results_table=(), tables=(), explanation="x"):
+    turn = AgentTurn(
+        outcome=ANSWERED if verified else VERIFICATION_FAILED,
+        statements=tuple(statements) if verified else (),
+        explanation=explanation if verified else None,
+        fallback_message=None if verified else "fallback",
+        results_table=tuple(results_table),
+    )
+    return ChatEntry("q", turn, BASE, tuple(tables), 0, 1)
+
+
+def test_concentration_note_follows_concentration_statements_even_if_the_text_omits_it():
+    entry = entry_with(statements=[rendered("S1", "largest_weight", 0.4)], explanation="Fine.")
+    assert disclosures(entry) == (CONCENTRATION_NOTE,)
+    for metric in ("weight.EVCO.DEMO", "risk_contribution.EVCO.DEMO", "hhi", "effective_positions"):
+        shown = disclosures(entry_with(statements=[rendered("S1", metric, 0.1)]))
+        assert CONCENTRATION_NOTE in shown
+
+
+def test_a_fallback_results_table_carries_the_same_disclosures():
+    entry = entry_with(
+        verified=False,
+        results_table=[rendered("S1", "risk_contribution.BOND.DEMO", -0.002)],
+    )
+    assert disclosures(entry) == (CONCENTRATION_NOTE, NEGATIVE_RC_NOTE)
+
+
+def test_a_before_after_table_alone_carries_the_concentration_note_even_in_a_fallback():
+    (table,), _ = reallocation_tables([call("t1", simulation())], BASE)
+    assert disclosures(entry_with(verified=False, tables=[table])) == (CONCENTRATION_NOTE,)
+
+
+def test_no_note_when_nothing_about_positions_is_shown():
+    entry = entry_with(statements=[rendered("S1", "annualized_volatility", 0.3)])
+    assert disclosures(entry) == ()
+    assert disclosures(entry_with(verified=False)) == ()
+
+
+def test_negative_note_only_for_a_negative_risk_contribution_on_either_side():
+    positive = entry_with(statements=[rendered("S1", "risk_contribution.A", 0.1)])
+    assert NEGATIVE_RC_NOTE not in disclosures(positive)
+    from_side = entry_with(
+        statements=[rendered("S1", "risk_contribution.A", 0.1, from_value=-0.05)]
+    )
+    assert NEGATIVE_RC_NOTE in disclosures(from_side)
+    weight = entry_with(statements=[rendered("S1", "weight.A", -0.1)])
+    assert NEGATIVE_RC_NOTE not in disclosures(weight)

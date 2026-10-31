@@ -17,10 +17,12 @@ from chat_data import (
     Conversation,
     ReallocationTable,
     ask,
+    disclosures,
     explanation_markdown,
     is_stale,
     markdown_safe,
     new_conversation,
+    statement_markdown,
     tool_summary,
 )
 from copilot.agent.client import make_client
@@ -39,9 +41,9 @@ _STATEMENT_NOTE = (
 )
 
 
-def _statements(statements: tuple[RenderedStatement, ...]) -> None:
+def _statements(statements: tuple[RenderedStatement, ...], number: int) -> None:
     for s in statements:
-        st.markdown(markdown_safe(f"**{s.id}** · {s.text}"))
+        st.markdown(statement_markdown(s, number), unsafe_allow_html=True)
 
 
 def _table(table: ReallocationTable) -> None:
@@ -71,18 +73,20 @@ def _entry_body(entry: ChatEntry) -> None:
     if turn.verified:
         st.caption(_STATEMENT_NOTE)
         st.markdown("**Verified statements**")
-        _statements(turn.statements)
+        _statements(turn.statements, entry.number)
         st.markdown("**Explanation (AI-written, not verified figures)**")
-        st.markdown(explanation_markdown(turn.explanation or ""))
+        st.markdown(explanation_markdown(turn.explanation or "", entry.number))
     else:
         st.info(turn.fallback_message)
         if turn.results_table:
             st.markdown("**Verified results**")
-            _statements(turn.results_table)
+            _statements(turn.results_table, entry.number)
     if entry.stale_tables:
         st.info(STALE_TABLES_NOTE.format(n=entry.stale_tables))
     for table in entry.tables:
         _table(table)
+    for note in disclosures(entry):
+        st.caption(note)
     if turn.tool_calls:
         with st.expander("Show tool results"):
             for call in turn.tool_calls:
